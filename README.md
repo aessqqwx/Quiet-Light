@@ -32,7 +32,9 @@ python3 -m http.server 8080
 
 ## Публикация
 
-GitHub Pages раздаёт содержимое `docs/` из ветки `main`. Правьте исходники в корне, затем синхронизируйте каталог публикации и добавьте его изменения в тот же коммит.
+После обновления `main` [Publish Quiet Light](https://github.com/aessqqwx/Quiet-Light/actions/workflows/pages.yml) собирает сайт из исходников в корне и `assets/`. Скрипт `tools/sync_pages.py` создаёт чистый каталог `docs/` на сервере сборки. В GitHub Pages попадает только его содержимое. Повторно запустить публикацию можно во вкладке Actions через Run workflow для ветки `main`.
+
+В Settings → Pages → Build and deployment для этого процесса выберите GitHub Actions. Адрес сайта остаётся прежним. Копия `docs/` в репозитории сохраняется для публикации из ветки. Чтобы поддерживать её в актуальном состоянии, выполните команды ниже и включите изменения в тот же коммит.
 
 ~~~sh
 python3 tools/sync_pages.py
