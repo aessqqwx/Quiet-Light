@@ -1,43 +1,36 @@
 # Quiet Light
 
-A visual diary landing page for the Telegram channel [@QuietLightPhoto](https://t.me/QuietLightPhoto).
+[Открыть фотодневник](https://aessqqwx.github.io/Quiet-Light/) · [Канал Quiet Light](https://t.me/QuietLightPhoto)
 
-**Live site:** https://aessqqwx.github.io/Quiet-Light/
+Сайт работает на статическом хостинге без сборки, аккаунта и внешних запросов за фотографиями, звуком или шрифтами.
 
-Static HTML, CSS, JavaScript and local Anime.js 4.0.2. No framework or runtime build is required. The redesign follows the final specification in stage 9 of the Quiet Light audit.
+## Навигация
 
-## Content
+- [Обложка](https://aessqqwx.github.io/Quiet-Light/#top) с лепестками и переходом к TON 618. Звук синтезируется через Web Audio после нажатия кнопки.
+- [Галерея](https://aessqqwx.github.io/Quiet-Light/#gallery) с 14 избранными фотографиями. Их можно листать колесом, жестом или стрелками. Enter открывает кадр, Escape закрывает. Кнопка «Список» позволяет перейти сразу к нужному кадру.
+- [О проекте](https://aessqqwx.github.io/Quiet-Light/#about) со стеклянными фрагментами и заметками о фотографиях.
+- [Серии](https://aessqqwx.github.io/Quiet-Light/#featured) и [архив](https://aessqqwx.github.io/Quiet-Light/#archive) из 51 фотографии. В архиве первыми появляются восемь фотографий, остальные можно открывать порциями до двенадцати.
 
-Eight unique photographs form the main story: spiral → fern → reaching hands → Milky Way → golden hour → lantern → city motion → dusk. The separate native archive contains the other 43 photographs, initially eight, then batches of twelve. All 14 new photographs and all 37 original photographs are retained.
+Переключатель «Для слабых устройств» на заставке и в левом нижнем углу обложки отключает тяжёлые сцены. Учитывается системная настройка уменьшения движения. Если WebGL 2 недоступен, работают проекция через CSS и частицы Canvas 2D. Тема, язык, режим просмотра и выбор облегчённой версии хранятся в браузере.
 
-The three empty WebP files were restored from their original JPEGs. Responsive variants, factual RU/EN alt text and actual dimensions are recorded in `assets/photo-manifest.json`. The hero preload and image use the same srcset and sizes. Larger photographs load only when selected in the lightbox; gallery images load lazily.
+## Разработка
 
-## Interactions and motion
+Для локального просмотра запустите в корне проекта команду и откройте [localhost:8080](http://localhost:8080/).
 
-- Russian/English and dark/light preferences are saved locally.
-- Native dialog with explicit Tab/Shift+Tab loop, arrows, Escape and focus return.
-- Single tap opens a photograph; horizontal swipe is an optional shortcut. Vertical gestures and pinch remain available.
-- Native scroll, short once-only media reveals and semantic text stagger, subtle desktop photo parallax and a finite Ambient invitation.
-- Reduced motion before load or switched live finishes all decoration immediately.
-- Without JavaScript, the story, Telegram links and native archive with its first eight photographs remain visible.
-- No analytics, accounts, remote fonts or third-party initial requests.
-
-Telegram, Instagram and TikTok URLs match the owner's instructions. Voluntary support copies `2202209220160609`. No bank or recipient is asserted. Inquiries and photo submissions use the existing owner contact, without an unverified channel-direct-message promise.
-
-## Local preview
-
-```bash
+~~~sh
 python3 -m http.server 8080
-```
+~~~
 
-Open http://localhost:8080. Relative paths also work under the GitHub Pages project path `/Quiet-Light/`. Preserve `.nojekyll` and the existing Pages configuration. `vercel.json` remains available for static Vercel hosting, but GitHub Pages is the requested publication.
+- Разметка, подписи и описания на русском и английском находятся в `index.html`. В `ui.js` задан порядок избранных кадров. Общие стили и адаптивные правила находятся в `styles.css`.
+- `opening.js` запускает заставку, звук и обложку. `atmosphere.js` рисует частицы, `ton-scene.js` отвечает за объёмную сцену и её запасной вариант.
+- `carousel.js` управляет прокруткой, выбором и карточками. В `vortex.js` собрана спираль на Three.js. В `glass.js` находятся геометрия стекла и проекция текста.
+- `script.js` связывает меню, якоря, архив, перевод и полноэкранный просмотр.
+- В `assets/photo-manifest.json` записаны размеры, варианты WebP и описания. При изменении состава фотографий обновите соответствующие элементы в `index.html`. Скрипт `tools/render.py` и прежние отчёты QA относятся к старому макету. Запуск старого генератора перезапишет текущую страницу.
 
-`python3 tools/render.py` rebuilds the static HTML from the manifest and SVG symbols. Image variants are supplied assets; this command does not recompress photographs.
+GitHub Pages раздаёт файлы из корня ветки `main`. Сохраняйте относительные пути и `.nojekyll`.
 
-## Verification
+## Материалы
 
-See [QA.md](QA.md) for the completed checks, fixed defects, mobile laboratory conditions and remaining limits. Reports distinguish new verification from the earlier site's historical QA.
+Фотографии предоставлены автором Quiet Light. Декоративный фон с глицинией создан отдельно для обложки и в архив фотографий не входит. [Three.js r170 и RoomEnvironment](assets/vendor/LICENSE-three.txt) распространяются по лицензии MIT. [Inter](assets/fonts/Inter-OFL.txt) и [Instrument Serif](assets/fonts/Instrument-Serif-OFL.txt) распространяются по SIL Open Font License.
 
-Photographs were supplied by the channel owner. Font and Anime.js licenses remain under `assets/fonts/OFL.txt` and `assets/vendor/LICENSE-anime.txt`.
-
-The earlier editable design source is [Quiet Light in Figma](https://www.figma.com/design/5XDH9wQqCABa8MErjATHGW). The current audited implementation is maintained in this repository.
+[Ранний макет в Figma](https://www.figma.com/design/5XDH9wQqCABa8MErjATHGW)
