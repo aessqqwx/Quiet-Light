@@ -1,4 +1,5 @@
-import {$,$$,selection as photos,t,clamp,pad,root,file,reduced,read,save,motion,category,colors,focus,trap,inView,lazy} from './ui.js';
+import {travelTo,moving,stopTravel} from './motion.js';
+import {$,$$,selection as photos,t,clamp,pad,root,file,reduced,read,save,category,colors,focus,trap,inView,lazy} from './ui.js';
 
 export function mount(lightbox,dismissNav){
  const gallery=$('#gallery'),pin=$('.pin'),stage=$('.stage'),strip=$('.ribbon'),bar=$('.track i');
@@ -66,7 +67,7 @@ export function mount(lightbox,dismissNav){
  function jump(i,instant=false){
    const {top,length}=position();
    const n=clampIndex(i);
-   scrollTo({top:scrollY+top+length*n/max,behavior:instant?'instant':motion()});
+   travelTo(scrollY+top+length*n/max,instant);
    if(instant)update()
  }
  function alignStrip(){
@@ -86,7 +87,7 @@ export function mount(lightbox,dismissNav){
    clearTimeout(timer);
    timer=setTimeout(()=>{
      const {p,pinned}=position();
-     if(!pinned||skipSnap||state.opened!==-1||!index.inert||pressed||document.querySelector('dialog[open]'))return;
+     if(!pinned||moving()||skipSnap||state.opened!==-1||!index.inert||pressed||document.querySelector('dialog[open]'))return;
      if(Math.abs(Math.round(p)-p)>.01)jump(p)
    },170)
  }
@@ -116,6 +117,7 @@ export function mount(lightbox,dismissNav){
    index.inert=!on;show.setAttribute('aria-expanded',on);
    document.body.classList.toggle('listing',on);
    if(!on)return;
+   stopTravel();
    if(!position().pinned)jump(active,true);
    dismissNav();hover(-1);
    list.scrollTop=Math.max(0,rows[active].offsetTop-list.offsetHeight*.4);
@@ -198,7 +200,7 @@ export function mount(lightbox,dismissNav){
  // Keep precision trackpads on the native scroll path. One wheel detent advances one slot.
  let wheelDest=-1,lastWheel=0;
  pin.addEventListener('wheel',e=>{
-   if(e.ctrlKey||state.opened>=0||!index.inert||!position().pinned||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+   if(e.defaultPrevented||e.ctrlKey||state.opened>=0||!index.inert||!position().pinned||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
    if(!e.deltaMode&&(Math.abs(e.deltaY)<75||!Number.isInteger(e.deltaY)))return;
    const now=performance.now(),dir=Math.sign(e.deltaY);
    const from=now-lastWheel<320?wheelDest:clampIndex(position().p);
@@ -237,7 +239,7 @@ export function mount(lightbox,dismissNav){
    suppressClick=true;stage.classList.add('dragging');hover(-1);
    if(e.pointerType==='mouse'){
      const dy=e.clientY-pressed.y,dx=e.clientX-pressed.x;
-     scrollBy({top:-(dy*2.2+dx*1.4),behavior:'instant'});pressed.x=e.clientX;pressed.y=e.clientY;
+     travelTo(scrollY-(dy*2.2+dx*1.4),true);pressed.x=e.clientX;pressed.y=e.clientY;
 
    }
  });
@@ -268,7 +270,7 @@ export function mount(lightbox,dismissNav){
  new ResizeObserver(()=>{fitNames();update();scene?.measure()}).observe(pin);
  inView(pin,visible=>{
    state.visible=visible;
-   if(visible){gallery.classList.add('entered');if(state.flat)fillStrip();update()}
+   if(visible){if(state.flat)fillStrip();update()}
    else{hover(-1);setIndex(false)}
  });
  lazy(gallery,async()=>{

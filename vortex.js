@@ -40,30 +40,6 @@ const fragment=`
    c+=hover*.035;
    gl_FragColor=vec4(mix(c,paper,haze),alpha*edge);
  }`;
-const backdrop=`
- uniform vec2 size,center;
- uniform vec3 paper,accent;
- uniform float S,travel,opened,day,clock;
- void main(){
-   vec2 uv=gl_FragCoord.xy/size;
-   vec2 p=(gl_FragCoord.xy-center)/size.y;
-   float r=length(p),a=atan(p.y,p.x);
-   float vig=1.-smoothstep(.15,1.3,length((uv-.5)*vec2(size.x/size.y,1.)));
-   float rays=pow((.5+.5*sin(9.*a+2.*S))*(.5+.5*sin(23.*a-3.*S+1.7)),3.)*exp(-2.4*r)*smoothstep(0.,.14,r);
-   float rings=pow(1.-abs(fract(log(r+.001)*2.4-travel)-.5)*2.,22.)*smoothstep(.06,.35,r)*exp(-1.1*r);
-   float halo=exp(-5.2*r),star=exp(-260.*r*r);
-   vec3 tint=mix(vec3(1.,.96,.95),accent,.5);
-   vec3 c;
-   if(day<.5){
-     c=paper*mix(.5,1.,vig)+tint*(halo*.26+rays*.15)+rings*.04+vec3(1.,.97,.96)*star*.72;
-     c*=1.-opened*.6;
-   }else{
-     c=mix(paper*mix(.9,1.,vig),mix(vec3(1.),accent,.2),halo*.30)+rays*.09+star*.3-.025*rings;
-     c=mix(c,vec3(.955,.95,.94),opened*.55);
-   }
-   float grain=fract(52.982*fract(dot(gl_FragCoord.xy+fract(clock)*79.,vec2(.06711056,.00583715))));
-   gl_FragColor=vec4(c+(grain-.5)*mix(.04,.028,day),1.);
- }`;
 const V=T.Vector3,worldUp=new V(0,1,0),N=photos.length;
 const color=hex=>new T.Color(hex).convertLinearToSRGB();
 const hues=colors.map(color);
@@ -73,7 +49,7 @@ const mix=(a,b,t)=>a+(b-a)*t;
 const cubic=p=>p<.5?4*p**3:1-(-2*p+2)**3/2;
 function context(stage){
  const canvas=document.createElement('canvas');
- const options={antialias:true,alpha:false,powerPreference:'high-performance'};
+ const options={antialias:true,alpha:true,powerPreference:'high-performance'};
  const gl=canvas.getContext('webgl2',options);
  if(!gl)return;
  const renderer=new T.WebGLRenderer({canvas,context:gl,...options});
@@ -91,20 +67,12 @@ export function createVortex(stage,state,ui){
  if(!gpu)stage.append(rig);
  gallery.classList.toggle('css-vortex',!gpu);
  if(gpu)renderer.domElement.addEventListener('webglcontextlost',()=>ui.unavailable(),{once:true});
- const core=new V(),point=new V(),look=new T.Vector2(),cursor=new T.Vector2();
- const paper=color('#0d0809'),light=color('#fff5f2'),accent=hues[0].clone();
- const u={size:uniform(new T.Vector2()),center:uniform(new T.Vector2()),paper:uniform(paper),
-   accent:uniform(accent),S:uniform(0),travel:uniform(0),opened:uniform(0),day:uniform(0),clock:uniform(0)};
- if(gpu){
-   const geo=new T.BufferGeometry();
-   geo.setAttribute('position',new T.Float32BufferAttribute([-1,-1,0,3,-1,0,-1,3,0],3));
-   const bg=new T.Mesh(geo,new T.ShaderMaterial({uniforms:u,vertexShader:'void main(){gl_Position=vec4(position,1.);}',fragmentShader:backdrop,depthWrite:false,depthTest:false}));
-   bg.frustumCulled=false;bg.renderOrder=-100;scene.add(bg)
- }
+ const core=new V(),look=new T.Vector2(),cursor=new T.Vector2();
+ const paper=color('#070605'),light=color('#fff0dd');
  function palette(){
    const day=root.dataset.theme==='light';
-   paper.copy(color(day?'#f5f3f2':'#0d0809'));light.copy(color(day?'#ffffff':'#fff5f2'));
-   u.day.value=+day;renderer?.setClearColor(paper);
+   paper.copy(color(day?'#f8f3ec':'#070605'));light.copy(color(day?'#ffffff':'#fff0dd'));
+   renderer?.setClearColor(0,0);
  }
  palette();document.addEventListener('theme',palette);
  const cards=photos.map((p,j)=>{
@@ -156,7 +124,6 @@ export function createVortex(stage,state,ui){
    core.set(profile[0],profile[1],profile[5]-12*profile[4]);
    if(gpu){
      renderer.setPixelRatio(Math.min(1.75,devicePixelRatio,Math.sqrt(2950000/(W*H))));renderer.setSize(W,H,false);
-     renderer.getDrawingBufferSize(u.size.value)
    }else{
      rig.style.perspective=focal+'px';
      cards.forEach(({css,w,h})=>{css.style.width=w*235+'px';css.style.height=h*235+'px'})
@@ -181,25 +148,20 @@ export function createVortex(stage,state,ui){
    css.style.opacity=alpha*(1-haze);css.classList.toggle('lit',c.j===state.over)
  }
  function paint(dt){
-   if(!started){if(!state.visible||stage.getBoundingClientRect().top>innerHeight*.32)return;started=true;disp=state.target-5.5}
+   const enter=smooth(.82,.09,pin.getBoundingClientRect().top/innerHeight);
+   const target=state.target-4.8*(1-enter);
+   if(!started){started=true;disp=target-1.6*enter}
    if(!W||!H)return;
    const ease=k=>1-Math.exp(-k*dt);
    const old=disp;
-   disp=mix(disp,state.target,ease(6));time+=dt;
+   time+=dt;disp=mix(disp,target,ease(enter<1?9:7));
    warp=mix(warp,clamp(Math.abs(disp-old)/dt*.32,0,1.3),ease(5));
    opened=mix(opened,+(state.opened>=0),ease(5));
-   spin+=dt*.03*(1-opened*.7);
+   spin+=dt*.055*(1-opened*.7);
    const [ax,ay,r,step,dz,z0,lean,start]=profile;
+   const narrow=clamp((.69-W/H)/.25);
    cursor.set(state.mouse.x,state.mouse.y);look.lerp(cursor,ease(3));
-   camera.rotation.set(look.y*.035,-look.x*.05,0);camera.updateMatrixWorld();
-   accent.lerp(hues[state.opened>=0?state.opened:mod(Math.round(disp),N)],ease(3));
-   point.copy(core).project(camera);
-   u.center.value.set((point.x+1)*u.size.value.x*.5,(point.y+1)*u.size.value.y*.5);
-   u.S.value=spin*2+disp*.15;u.travel.value=disp*.5+time*.04;u.clock.value=time;u.opened.value=opened;
-   if(!gpu){
-     stage.style.setProperty('--core-x',((point.x+1)*50)+'%');stage.style.setProperty('--core-y',((1-point.y)*50)+'%');
-     stage.style.setProperty('--tint',colors[clamp(Math.round(disp),0,N-1)])
-   }
+   camera.rotation.set(look.y*.035,-look.x*.05*(1-.65*narrow),0);camera.updateMatrixWorld();
    for(const c of cards){
      const {j,mesh,uni,css,w,h}=c;
      let X=mod(j-disp,N);if(X>11.5)X-=N;
@@ -219,15 +181,18 @@ export function createVortex(stage,state,ui){
      if(!gpu)css.hidden=!mesh.visible;
      if(!mesh.visible)continue;
      // Keep the front print in its quadrant, even if the viewer stays for minutes.
-     const a=start-X*step*(1-warp*.06)+Math.sin(spin*2)*.16;
+     const a=start-X*step*(1-warp*.06)+Math.sin(spin*2)*(.16-.09*narrow);
      const crown=1-smooth(.6,2.4,Math.abs(X-1.6));
      const ca=Math.cos(a),sa=Math.sin(a),radius=r-.32*c.hover;
      const clearance=crown*clamp((W/H-.82)*3)*(H<690?1:.72);
-     mesh.position.set(ax+radius*ca,ay+radius*sa-clearance,z0-X*dz*(1+warp*.2)+c.hover*.30);
+     // Reduce the horizontal footprint, preserving each print’s aspect ratio.
+     const x=ax+radius*ca;
+     const squeeze=1-narrow*(x>0?.48:.31);
+     mesh.position.set(x*squeeze,ay+radius*sa-clearance,z0-X*dz*(1+warp*.2)+c.hover*.30);
      n.set(-ca,-sa,lean*(1+c.hover*.35)).normalize();
      up.copy(worldUp).addScaledVector(n,-n.y).normalize();right.crossVectors(up,n);
      mesh.quaternion.setFromRotationMatrix(basis.makeBasis(right,up,n));
-     mesh.scale.setScalar(1+(c.hover*.035-.09*clearance)*(1-o));
+     mesh.scale.setScalar(1+(c.hover*.035-.09*clearance-narrow*(.105+.065*smooth(.25,1.5,X)))*(1-o));
      if(o>0){
        const F=Math.max(40,Math.min(slotRect.width,slotRect.height*w/h)),D=w*focal/F;
        cameraSpace.set((slotRect.left-stageRect.left+slotRect.width/2-W/2)*D/focal,

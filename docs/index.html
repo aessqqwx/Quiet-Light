@@ -3,16 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#050507">
+<meta name="theme-color" content="#070605">
 <title>Quiet Light — визуальный дневник</title>
 <meta name="description" content="Фотографии, в которых хочется задержаться. Город, природа, свет и движение в фотодневнике Quiet Light.">
 <meta property="og:title" content="Quiet Light — визуальный дневник">
 <meta property="og:description" content="Галерея, серии и архив фотографий Quiet Light.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://aessqqwx.github.io/Quiet-Light/">
-<link rel="icon" href="assets/favicon.svg?v=08933053f7" type="image/svg+xml">
-<style>html,body{background:#000;color:white;margin:0}</style>
-<link rel="preload" href="assets/arbor.webp" as="image">
+<link rel="icon" href="assets/favicon.svg?v=amber26" type="image/svg+xml">
+<style>html,body{background:#070605;color:#F7F2EA;margin:0}</style>
+<link rel="preload" href="assets/lilac.webp" as="image">
 <link rel="preload" href="assets/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/fonts/instrument-serif-italic.woff2" as="font" type="font/woff2" crossorigin>
 <script>
@@ -28,13 +28,12 @@
  setTimeout(()=>{html.classList.remove('starting');html.classList.add('ready')},4500);
 })()
 </script>
-<link rel="stylesheet" href="styles.css?v=21f1ffe4c4">
-<script type="importmap">{"imports":{"three":"./assets/vendor/three.module.min.js"}}</script>
-<script type="module" src="script.js?v=e067cca8d8"></script>
+<link rel="stylesheet" href="styles.css?v=amber26">
+<script type="importmap">{"imports": {"three": "./assets/vendor/three.module.min.js", "./opening.js": "./opening.js?v=amber26", "./atmosphere.js": "./atmosphere.js?v=amber26", "./motion.js": "./motion.js?v=amber26", "./ui.js": "./ui.js?v=amber26", "./glass.js": "./glass.js?v=amber26", "./carousel.js": "./carousel.js?v=amber26", "./vortex.js": "./vortex.js?v=amber26"}}</script>
+<script type="module" src="script.js?v=amber26"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true"><defs>
-    <symbol id="i-mark" viewBox="0 0 40 40"><circle cx="18" cy="18" r="13" fill="none" stroke="currentColor" stroke-width="2"/><path d="m23 23 11 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="18" r="5" fill="currentColor"/></symbol>
     <symbol id="i-telegram" viewBox="0 0 24 24"><path fill="currentColor" d="M20.8 3.7 3.1 10.5c-1.2.5-1.2 1.2-.2 1.5l4.6 1.4 1.7 5.3c.2.6.1.8.8.8.5 0 .8-.2 1-.5l2.2-2.1 4.6 3.4c.8.5 1.4.2 1.6-.8l2.9-13.7c.3-1.2-.5-1.8-1.5-1.4ZM8.2 13l10-6.3c.5-.3.9-.1.6.2l-8.3 7.5-.3 3.5L8.2 13Z"/></symbol>
     <symbol id="i-instagram" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="4.1" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor"/></symbol>
     <symbol id="i-tiktok" viewBox="0 0 24 24"><path fill="currentColor" d="M16.6 2h-3.5v13.7a2.9 2.9 0 1 1-2.9-2.9c.3 0 .5 0 .8.1V9.4a6.2 6.2 0 0 0-.8-.1 6.4 6.4 0 1 0 6.4 6.4V8.9A8.2 8.2 0 0 0 21.3 10V6.6A4.8 4.8 0 0 1 16.6 2Z"/></symbol>
@@ -47,7 +46,8 @@
     <symbol id="i-right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 5.5a5.5 5.5 0 0 0-7.8 0L12 6.6l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 22l8.8-8.7a5.5 5.5 0 0 0 0-7.8Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" transform="translate(0 -1)"/></symbol>
-  <symbol id="i-iris" viewBox="0 0 44 44"><g fill="none" stroke="currentColor" stroke-width="1.55"><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(0.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(22.5 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(45.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(67.5 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(90.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(112.5 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(135.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(157.5 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(180.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(202.5 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(225.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(247.5 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(270.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(292.5 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(315.0 22 22)"/><ellipse cx="22" cy="12.5" rx="4.25" ry="10.6" transform="rotate(337.5 22 22)"/></g></symbol>
+  <symbol id="i-mark" viewBox="0 0 28 28"><use href="#i-iris"/></symbol>
+  <symbol id="i-iris" viewBox="0 0 28 28"><path fill="currentColor" fill-rule="evenodd" d="M25.8 13.25a12.55 12.55 0 1 0-5.22 10.2l-2.67-2.68a8.86 8.86 0 1 1 2.96-3.06l2.69 2.69a12.48 12.48 0 0 0 2.24-7.15Z"/><path fill="currentColor" d="M13.27 6.78a6.48 6.48 0 0 0 0 12.96V6.78Z"/><path fill="currentColor" d="M15.35 11.46 27.1 23.21l-2.95 2.95-8.8-8.8z"/></symbol>
 <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
 <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M4.6 16.8C1.5 9.2 8.5 5.4 14 5c3-.3 5.4-1.6 6.4-2.5.8 12.3-4.9 18.8-12.4 16.1M3 21c3-5.3 7-8.3 12-11.2"/></symbol>
 <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
@@ -59,7 +59,7 @@
 <a class="skip" href="#main"><span data-ru="К содержимому" data-en="Skip to content">К содержимому</span></a>
 <header class="bar" id="header">
  <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-iris"/></svg>Quiet Light</a>
- <nav class="menu" id="site-nav" aria-label="Навигация" data-aria-ru="Навигация" data-aria-en="Navigation"><a href="#gallery" style="--d:0.16s"><span data-ru="Галерея" data-en="Gallery">Галерея</span></a><a href="#about" style="--d:0.28s"><span data-ru="О проекте" data-en="About">О проекте</span></a><a href="#featured" style="--d:0.40s"><span data-ru="Серии" data-en="Series">Серии</span></a><a href="#archive" style="--d:0.52s"><span data-ru="Архив" data-en="Archive">Архив</span></a></nav>
+ <nav class="menu" id="site-nav" aria-label="Навигация" data-aria-ru="Навигация" data-aria-en="Navigation"><a href="#gallery" style="--d:0.16s"><span data-ru="Галерея" data-en="Gallery">Галерея</span></a><a href="#about" style="--d:0.28s"><span data-ru="О проекте" data-en="About">О проекте</span></a><a href="#featured" style="--d:0.40s"><span data-ru="Серии" data-en="Series">Серии</span></a><a href="#archive" style="--d:0.52s"><span data-ru="Архив" data-en="Archive">Архив</span></a><a href="#channel"><span data-ru="Канал" data-en="Channel">Канал</span></a></nav>
  <div class="preferences">
  <button class="pill round theme" aria-label="Сменить тему" data-aria-ru="Сменить тему" data-aria-en="Change theme"><svg aria-hidden="true"><use href="#i-moon"/></svg><svg aria-hidden="true"><use href="#i-sun"/></svg></button><button id="language" class="pill round lang" aria-label="Переключить язык" data-aria-ru="Переключить язык" data-aria-en="Switch language">RU</button>
  <button class="pill contact-toggle" aria-expanded="false" aria-controls="contacts"><span data-ru="Контакты" data-en="Contact">Контакты</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button>
@@ -68,20 +68,25 @@
  <div class="pop" id="contacts" inert>
  <strong><span data-ru="На связи" data-en="Get in touch">На связи</span></strong>
  <a href="https://t.me/aessqqwx" target="_blank" rel="noopener noreferrer"><span data-ru="Написать автору" data-en="Contact the author">Написать автору</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a>
+ <a href="https://t.me/QuietLightPhoto?direct" class="" target="_blank" rel="noopener noreferrer"><span data-ru="Предложить фото" data-en="Submit a photo">Предложить фото</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a>
  <button class="handle pill" data-copy="@QuietLightPhoto">@QuietLightPhoto <svg aria-hidden="true"><use href="#i-copy"/></svg><svg aria-hidden="true"><use href="#i-check"/></svg></button>
- <div class="links"><a href="https://t.me/QuietLightPhoto" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a><a href="https://www.instagram.com/quiet.light.photo?stkn=ajdoNDQ1OG8yN2s5" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram</a><a href="https://www.tiktok.com/@quiet.light.photo?" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-tiktok"/></svg>TikTok</a></div></div>
+ <div class="links"><a href="https://t.me/QuietLightPhoto" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a><a href="https://www.instagram.com/quiet.light.photo/" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram</a><a href="https://www.tiktok.com/@quiet.light.photo" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-tiktok"/></svg>TikTok</a></div></div>
 </header>
-<nav id="mobile-nav" inert><a href="#gallery" style="--d:0.16s"><span data-ru="Галерея" data-en="Gallery">Галерея</span></a><a href="#about" style="--d:0.28s"><span data-ru="О проекте" data-en="About">О проекте</span></a><a href="#featured" style="--d:0.40s"><span data-ru="Серии" data-en="Series">Серии</span></a><a href="#archive" style="--d:0.52s"><span data-ru="Архив" data-en="Archive">Архив</span></a><a href="#footer"><span data-ru="На связи" data-en="Get in touch">На связи</span></a><div><button class="pill round theme" aria-label="Сменить тему" data-aria-ru="Сменить тему" data-aria-en="Change theme"><svg aria-hidden="true"><use href="#i-moon"/></svg><svg aria-hidden="true"><use href="#i-sun"/></svg></button><button id="language-mobile" class="pill round lang" aria-label="Переключить язык" data-aria-ru="Переключить язык" data-aria-en="Switch language">RU</button></div></nav>
+<nav id="mobile-nav" inert><a href="#gallery" style="--d:0.16s"><span data-ru="Галерея" data-en="Gallery">Галерея</span></a><a href="#about" style="--d:0.28s"><span data-ru="О проекте" data-en="About">О проекте</span></a><a href="#featured" style="--d:0.40s"><span data-ru="Серии" data-en="Series">Серии</span></a><a href="#archive" style="--d:0.52s"><span data-ru="Архив" data-en="Archive">Архив</span></a><a href="#channel"><span data-ru="О канале" data-en="Channel">О канале</span></a><a href="#footer"><span data-ru="На связи" data-en="Get in touch">На связи</span></a><div><button class="pill round theme" aria-label="Сменить тему" data-aria-ru="Сменить тему" data-aria-en="Change theme"><svg aria-hidden="true"><use href="#i-moon"/></svg><svg aria-hidden="true"><use href="#i-sun"/></svg></button><button id="language-mobile" class="pill round lang" aria-label="Переключить язык" data-aria-ru="Переключить язык" data-aria-en="Switch language">RU</button></div></nav>
+<div class="scenery" aria-hidden="true">
+ <div class="flora">
+  <img id="arbor" src="assets/lilac.webp" width="1672" height="941" fetchpriority="high" alt="">
+  <div class="bough left"></div><div class="bough right"></div><div class="moss"></div><div class="mist"></div>
+ </div>
+ <canvas id="blossoms" hidden></canvas>
+</div>
+<div id="cursor-light" aria-hidden="true"></div>
+<canvas class="air far" id="petals" aria-hidden="true"></canvas>
+<canvas class="air middle" aria-hidden="true"></canvas>
+<canvas class="air near" aria-hidden="true"></canvas>
 <main id="main">
  <section id="top" aria-labelledby="hero-title">
   <div class="cover">
-   <div class="scenery" aria-hidden="true">
-     <img id="arbor" src="assets/arbor.webp" width="1672" height="941" fetchpriority="high" alt="">
-     <canvas id="blossoms"></canvas><canvas id="petals"></canvas>
-   </div>
-   <div class="ton" data-scene-off aria-hidden="true">
-     <img src="assets/ton-618-depth.webp" alt=""><canvas data-ton-volume></canvas><canvas data-ton-fallback></canvas>
-   </div>
    <div class="hero-copy">
     <div class="eyebrow"><svg aria-hidden="true"><use href="#i-spark"/></svg><span data-ru="Визуальный дневник" data-en="A visual diary">Визуальный дневник</span><svg aria-hidden="true"><use href="#i-spark"/></svg></div>
     <h1 id="hero-title"><span>Quiet <em>Light</em></span></h1>
@@ -127,11 +132,12 @@
  </section>
  <section id="about" aria-labelledby="about-title">
   <div id="glass">
+   <div class="pieces" aria-hidden="true"></div>
    <div id="slab" class="slab">
-    <div class="slab-top"><svg aria-hidden="true"><use href="#i-iris"/></svg>Quiet Light <span><span data-ru="О проекте" data-en="About">О проекте</span></span></div>
+    <div class="slab-top"><svg aria-hidden="true"><use href="#i-iris"/></svg><span data-ru="О проекте" data-en="About the project">О проекте</span></div>
     <div class="print">
      <h2 id="about-title"><span data-ru="Свет меняет всё." data-en="Light changes everything.">Свет меняет всё.</span><span data-ru="Даже привычное." data-en="Even the familiar.">Даже привычное.</span></h2>
-     <p><span data-ru="Quiet Light — фотодневник о том, как город, природа и обычные вещи выглядят в разном свете. Новые кадры выходят в Telegram." data-en="Quiet Light is a diary of how the light changes city streets, landscapes and everyday objects. New photographs appear on Telegram.">Quiet Light — фотодневник о том, как город, природа и обычные вещи выглядят в разном свете. Новые кадры выходят в Telegram.</span></p>
+     <p><span data-ru="На одной улице кто-то замечает блик в окне, кто-то — тень на стене. В Quiet Light мы собираем фотографии разных людей, чтобы увидеть знакомые места их глазами." data-en="On the same street, one of us sees a reflection in a window, another a shadow on a wall. Quiet Light brings different photographers together to see familiar places through their eyes.">На одной улице кто-то замечает блик в окне, кто-то — тень на стене. В Quiet Light мы собираем фотографии разных людей, чтобы увидеть знакомые места их глазами.</span></p>
      <div><a class="white pill" href="https://t.me/QuietLightPhoto" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a><button id="read"><span data-ru="О фотографиях" data-en="Behind the photos">О фотографиях</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></button></div>
     </div>
    </div>
@@ -277,15 +283,97 @@
    <div class="more"><button id="archive-more" class="pill"><span data-ru="Показать ещё" data-en="Show more">Показать ещё</span><span></span></button><button id="archive-collapse" class="pill" hidden><span data-ru="Свернуть" data-en="Collapse">Свернуть</span></button></div>
   </div>
  </section>
+
+ <section class="wrap journal" id="channel" aria-labelledby="channel-title">
+  <div class="journal-side">
+   <h2 class="section-title" id="channel-title"><span data-ru="О канале" data-en="The channel">О канале</span> <em data-ru="и создателях" data-en="&amp; its people">и создателях</em></h2>
+   <a href="https://t.me/QuietLightPhoto" class="byline" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-telegram"/></svg>@QuietLightPhoto</a>
+  </div>
+  <div class="chapters">
+   <article class="chapter" id="history">
+    <h3 data-ru="Как всё началось" data-en="How it started">Как всё началось</h3>
+    <p data-ru="Quiet Light начался с канала в Telegram. Его создал @aessqqwx. У дневника несколько авторов, и у каждого свой взгляд. В одной ленте встречаются и звёздное небо, и свет жёлтого фонаря у дома." data-en="Quiet Light began as a Telegram channel created by @aessqqwx. Several photographers share this diary, each with a different eye. A starry sky and the light of a street lamp near home sit side by side.">Quiet Light начался с канала в Telegram. Его создал @aessqqwx. У дневника несколько авторов, и у каждого свой взгляд. В одной ленте встречаются и звёздное небо, и свет жёлтого фонаря у дома.</p>
+    <p data-ru="Для сайта мы выбрали 51 фотографию. В архиве можно искать по темам, а в сериях смотреть кадры подряд. В серии «Свет рядом» за закатом над водой идёт жёлтый фонарь, а следом — лестница в полосах солнца." data-en="There are 51 photographs on the site. Browse by subject in the archive or see them in sequence. In “Light, close by”, sunset over water gives way to a lamp and a sunlit staircase.">Для сайта мы выбрали 51 фотографию. В архиве можно искать по темам, а в сериях смотреть кадры подряд. В серии «Свет рядом» за закатом над водой идёт жёлтый фонарь, а следом — лестница в полосах солнца.</p>
+   </article>
+   <article class="chapter" id="creators">
+    <h3 data-ru="Кто ведёт канал" data-en="The people behind the channel">Кто ведёт канал</h3>
+    <h4 data-ru="Создатель и главный модератор" data-en="Founder and lead moderator">Создатель и главный модератор</h4>
+    <div class="credits founder"><a href="https://t.me/aessqqwx" class="" target="_blank" rel="noopener noreferrer">@aessqqwx</a></div>
+    <h4 data-ru="Совладельцы и администраторы" data-en="Co-owners and administrators">Совладельцы и администраторы</h4>
+    <div class="credits"><a href="https://t.me/Strikolog" class="" target="_blank" rel="noopener noreferrer">@Strikolog</a> <a href="https://t.me/padvarotnyaaa" class="" target="_blank" rel="noopener noreferrer">@padvarotnyaaa</a> <a href="https://t.me/DikiyOgirok" class="" target="_blank" rel="noopener noreferrer">@DikiyOgirok</a> <a href="https://t.me/jerzyq" class="" target="_blank" rel="noopener noreferrer">@jerzyq</a> <a href="https://t.me/MOL1XK" class="" target="_blank" rel="noopener noreferrer">@MOL1XK</a> <a href="https://t.me/blyamx" class="" target="_blank" rel="noopener noreferrer">@blyamx</a> <a href="https://t.me/apertst" class="" target="_blank" rel="noopener noreferrer">@apertst</a> <a href="https://t.me/terrifyingpussy" class="" target="_blank" rel="noopener noreferrer">@terrifyingpussy</a> <a href="https://t.me/al8vzx" class="" target="_blank" rel="noopener noreferrer">@al8vzx</a> <a href="https://t.me/aboinkk" class="" target="_blank" rel="noopener noreferrer">@aboinkk</a></div>
+   </article>
+   <article class="chapter" id="authors">
+    <h3 data-ru="Чьи здесь фотографии" data-en="Who takes the photographs">Чьи здесь фотографии</h3>
+    <p data-ru="В канале выходят работы разных фотографов. Свой кадр тоже можно предложить редакции. Пришлите его в личные сообщения канала и укажите, как подписать вашу работу." data-en="The channel features work by several photographers. You can send a photograph of your own to the editors. Tell us how you would like to be credited in the post.">В канале выходят работы разных фотографов. Свой кадр тоже можно предложить редакции. Пришлите его в личные сообщения канала и укажите, как подписать вашу работу.</p>
+    <a href="https://t.me/QuietLightPhoto?direct" class="pill" target="_blank" rel="noopener noreferrer"><span data-ru="Предложить фото" data-en="Submit a photo">Предложить фото</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a>
+   </article>
+  </div>
+ </section>
+ <section class="wrap journal" id="faq" aria-labelledby="faq-title">
+  <h2 class="section-title" id="faq-title"><span data-ru="Частые" data-en="Common">Частые</span> <em data-ru="вопросы" data-en="questions">вопросы</em></h2>
+  <div class="questions">   <article class="qa"><h3><button aria-controls="answer-0" aria-expanded="false"><span data-ru="Как предложить фотографию?" data-en="How do I submit a photo?">Как предложить фотографию?</span><i aria-hidden="true"></i></button></h3>
+    <div id="answer-0" inert><div><p><span data-ru="Откройте личные сообщения канала, прикрепите свой снимок файлом и добавьте имя или ник для подписи. Если это серия, укажите порядок кадров." data-en="Open the channel inbox, attach your photograph as a file, and include the name or handle to credit. For a series, tell us the order of the images.">Откройте личные сообщения канала, прикрепите свой снимок файлом и добавьте имя или ник для подписи. Если это серия, укажите порядок кадров.</span><a href="https://t.me/QuietLightPhoto?direct" class="" target="_blank" rel="noopener noreferrer"><span data-ru="Написать в канал" data-en="Open channel inbox">Написать в канал</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a></p></div></div></article>
+   <article class="qa"><h3><button aria-controls="answer-1" aria-expanded="false"><span data-ru="Кто снял конкретный кадр?" data-en="Who took a particular photo?">Кто снял конкретный кадр?</span><i aria-hidden="true"></i></button></h3>
+    <div id="answer-1" inert><div><p><span data-ru="Загляните в подпись к публикации в Telegram. Если имени там нет, пришлите нам название фотографии с сайта или ссылку на пост. Так нам будет проще найти автора." data-en="Check the Telegram caption. If there is no credit, send us the title from this site or a link to the post to help us identify the photographer.">Загляните в подпись к публикации в Telegram. Если имени там нет, пришлите нам название фотографии с сайта или ссылку на пост. Так нам будет проще найти автора.</span><a href="https://t.me/QuietLightPhoto?direct" class="" target="_blank" rel="noopener noreferrer"><span data-ru="Уточнить авторство" data-en="Ask about a credit">Уточнить авторство</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a></p></div></div></article>
+   <article class="qa"><h3><button aria-controls="answer-2" aria-expanded="false"><span data-ru="Как открыть кадр целиком?" data-en="How do I see the entire frame?">Как открыть кадр целиком?</span><i aria-hidden="true"></i></button></h3>
+    <div id="answer-2" inert><div><p><span data-ru="В «Избранном» нажмите на фотографию, затем выберите «Во весь экран». В сериях и архиве достаточно одного нажатия. Листайте свайпом или стрелками клавиатуры." data-en="In Selected works, click a photograph and then Full screen. In Series and Archive, a single tap opens the viewer. Swipe or use the arrow keys to browse.">В «Избранном» нажмите на фотографию, затем выберите «Во весь экран». В сериях и архиве достаточно одного нажатия. Листайте свайпом или стрелками клавиатуры.</span></p></div></div></article>
+   <article class="qa"><h3><button aria-controls="answer-3" aria-expanded="false"><span data-ru="Можно ли поделиться снимком?" data-en="Can I share a photograph?">Можно ли поделиться снимком?</span><i aria-hidden="true"></i></button></h3>
+    <div id="answer-3" inert><div><p><span data-ru="Да. Перешлите исходный пост в Telegram или поделитесь ссылкой на него. Сохраните подпись фотографа. Если хотите заново опубликовать сам файл, сначала согласуйте это с автором." data-en="Yes. Forward the original Telegram post or share its link, keeping the photographer’s credit. Ask the photographer before uploading the file elsewhere.">Да. Перешлите исходный пост в Telegram или поделитесь ссылкой на него. Сохраните подпись фотографа. Если хотите заново опубликовать сам файл, сначала согласуйте это с автором.</span></p></div></div></article>
+   <article class="qa"><h3><button aria-controls="answer-4" aria-expanded="false"><span data-ru="Где следить за новыми работами?" data-en="Where can I see new work?">Где следить за новыми работами?</span><i aria-hidden="true"></i></button></h3>
+    <div id="answer-4" inert><div><p><span data-ru="Новые кадры появляются в Telegram. На сайте остаётся подборка, которую можно пересматривать по сериям и темам." data-en="New photographs appear on Telegram. The website keeps a selection to revisit by series and subject.">Новые кадры появляются в Telegram. На сайте остаётся подборка, которую можно пересматривать по сериям и темам.</span><a href="https://t.me/QuietLightPhoto" class="" target="_blank" rel="noopener noreferrer"><span data-ru="Открыть Quiet Light" data-en="Open Quiet Light">Открыть Quiet Light</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a></p></div></div></article>
+   <article class="qa"><h3><button aria-controls="answer-5" aria-expanded="false"><span data-ru="Как связаться с командой?" data-en="How can I reach the team?">Как связаться с командой?</span><i aria-hidden="true"></i></button></h3>
+    <div id="answer-5" inert><div><p><span data-ru="По вопросам публикации и совместных съёмок напишите в канал. Если нужно исправить подпись или снять работу с публикации, отправьте @aessqqwx ссылку на кадр и опишите, что нужно изменить." data-en="Message the channel about submissions and collaborations. For a credit correction or removal, send @aessqqwx a link to the photo with a short note.">По вопросам публикации и совместных съёмок напишите в канал. Если нужно исправить подпись или снять работу с публикации, отправьте @aessqqwx ссылку на кадр и опишите, что нужно изменить.</span><a href="https://t.me/aessqqwx" class="" target="_blank" rel="noopener noreferrer"><span data-ru="Написать @aessqqwx" data-en="Message @aessqqwx">Написать @aessqqwx</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a></p></div></div></article>
+</div>
+ </section>
  <section id="join">
   <div data-enter><h2 id="join-title"><span data-ru="Чуть меньше шума." data-en="A little less noise.">Чуть меньше шума.</span><span data-ru="Чуть больше света." data-en="A little more light.">Чуть больше света.</span></h2>
   <a class="pill white" href="https://t.me/QuietLightPhoto" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span data-ru="Открыть канал" data-en="Visit the channel">Открыть канал</span></a></div>
  </section>
 </main>
 <footer id="footer">
- <div><a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-iris"/></svg>Quiet Light</a><div class="links"><a href="https://t.me/QuietLightPhoto" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-telegram"/></svg>Telegram</a><a href="https://www.instagram.com/quiet.light.photo?stkn=ajdoNDQ1OG8yN2s5" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-instagram"/></svg>Instagram</a><a href="https://www.tiktok.com/@quiet.light.photo?" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-tiktok"/></svg>TikTok</a></div><div class="connect"><a href="https://t.me/aessqqwx" target="_blank" rel="noopener noreferrer"><span data-ru="Написать автору" data-en="Contact the author">Написать автору</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a><button id="support"><svg aria-hidden="true"><use href="#i-heart"/></svg><span data-ru="Поддержать канал" data-en="Support the channel">Поддержать канал</span></button></div></div>
- <div><span>© 2026 Quiet Light</span><a href="#top"><span data-ru="Наверх" data-en="Back to top">Наверх</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
+ <div class="foot-grid">
+  <div><h3 data-ru="Разделы" data-en="Explore">Разделы</h3>
+   <a href="#gallery"><span data-ru="Галерея" data-en="Gallery">Галерея</span></a><a href="#selected-title"><span data-ru="Избранное" data-en="Selected works">Избранное</span></a><a href="#featured"><span data-ru="Серии" data-en="Series">Серии</span></a><a href="#archive"><span data-ru="Архив" data-en="Archive">Архив</span></a><a href="#about"><span data-ru="О проекте" data-en="About">О проекте</span></a></div>
+  <div><h3 data-ru="Канал" data-en="Channel">Канал</h3>
+   <a href="#history"><span data-ru="История ТГК" data-en="How it started">История ТГК</span></a><a href="#creators"><span data-ru="Создатели и админы" data-en="Founders and admins">Создатели и админы</span></a><a href="#authors"><span data-ru="Авторы работ" data-en="Photographers">Авторы работ</span></a><a href="#faq"><span data-ru="Частые вопросы (FAQ)" data-en="FAQ">Частые вопросы (FAQ)</span></a><a href="https://t.me/aessqqwx" class="" target="_blank" rel="noopener noreferrer"><span data-ru="Написать автору" data-en="Contact the founder">Написать автору</span></a></div>
+  <div><h3 data-ru="Право и инфо" data-en="Legal and info">Право и инфо</h3><button data-doc="terms" aria-haspopup="dialog"><span data-ru="Пользовательское соглашение" data-en="Terms of use">Пользовательское соглашение</span></button>
+<button data-doc="privacy" aria-haspopup="dialog"><span data-ru="Политика конфиденциальности" data-en="Privacy policy">Политика конфиденциальности</span></button>
+<button data-doc="rights" aria-haspopup="dialog"><span data-ru="Авторские права" data-en="Photo credits and rights">Авторские права</span></button>
+
+   <button id="support"><span data-ru="Поддержать канал" data-en="Support the channel">Поддержать канал</span></button>
+   <div class="socials"><a href="https://t.me/QuietLightPhoto" class="" target="_blank" rel="noopener noreferrer">Telegram</a> · <a href="https://www.instagram.com/quiet.light.photo/" class="" target="_blank" rel="noopener noreferrer">Instagram</a> · <a href="https://www.tiktok.com/@quiet.light.photo" class="" target="_blank" rel="noopener noreferrer">TikTok</a></div></div>
+  <div class="imprint">
+   <a class="brand" href="#top"><svg aria-hidden="true"><use href="#i-iris"/></svg>Quiet Light</a>
+   <p data-ru="Общий фотодневник в Telegram. Снимаем город, природу и то, что между ними." data-en="A shared photo diary on Telegram. We photograph the city, nature and the space in between.">Общий фотодневник в Telegram. Снимаем город, природу и то, что между ними.</p>
+   <a href="https://t.me/QuietLightPhoto" class="channel-pill" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#i-telegram"/></svg><span>@QuietLightPhoto</span><b data-ru="Открыть канал" data-en="Open channel">Открыть канал</b></a>
+  </div>
+ </div>
+ <div class="micro"><span>© 2026 Quiet Light</span><a href="#top"><span data-ru="Наверх" data-en="Back to top">Наверх</span><svg aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
 </footer>
+<dialog class="modal doc" id="terms" aria-labelledby="terms-title"><div class="modal-inner">
+ <button class="icon-button modal-close" type="button" data-close aria-label="Закрыть" data-aria-ru="Закрыть" data-aria-en="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+ <h2 id="terms-title"><span data-ru="Пользовательское соглашение" data-en="Terms of use">Пользовательское соглашение</span></h2>
+ <h3 data-ru="Об архиве" data-en="About the archive">Об архиве</h3><p data-ru="Quiet Light — открытый фотодневник. Смотреть кадры, искать их по темам и делиться ссылками можно без регистрации." data-en="Quiet Light is an open photo diary. You can view, filter and share links to photographs without creating an account.">Quiet Light — открытый фотодневник. Смотреть кадры, искать их по темам и делиться ссылками можно без регистрации.</p>
+<h3 data-ru="Предложить работу" data-en="Submissions">Предложить работу</h3><p data-ru="Присылайте свои фотографии или работы, на публикацию которых у вас есть разрешение. Укажите автора, желаемую подпись и где можно показать снимок — в канале, на сайте или в обоих местах. Отправка не гарантирует публикацию." data-en="Submit your own photographs or work you have permission to publish. Include the credit, preferred caption and where it can be shown — on Telegram, on the website or both. Submission does not guarantee publication.">Присылайте свои фотографии или работы, на публикацию которых у вас есть разрешение. Укажите автора, желаемую подпись и где можно показать снимок — в канале, на сайте или в обоих местах. Отправка не гарантирует публикацию.</p>
+<h3 data-ru="Вопросы и исправления" data-en="Questions and corrections">Вопросы и исправления</h3><p data-ru="Чтобы уточнить подпись, изменить ссылку или попросить убрать кадр, напишите создателю канала. Приложите ссылку или название работы из архива." data-en="To correct a credit, change a link or request removal, contact the channel founder. Include a link or the title in the archive.">Чтобы уточнить подпись, изменить ссылку или попросить убрать кадр, напишите создателю канала. Приложите ссылку или название работы из архива.</p>
+ <a href="https://t.me/aessqqwx" class="pill" target="_blank" rel="noopener noreferrer"><span data-ru="Написать @aessqqwx" data-en="Message @aessqqwx">Написать @aessqqwx</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a>
+</div></dialog>
+<dialog class="modal doc" id="privacy" aria-labelledby="privacy-title"><div class="modal-inner">
+ <button class="icon-button modal-close" type="button" data-close aria-label="Закрыть" data-aria-ru="Закрыть" data-aria-en="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+ <h2 id="privacy-title"><span data-ru="Политика конфиденциальности" data-en="Privacy policy">Политика конфиденциальности</span></h2>
+ <h3 data-ru="В вашем браузере" data-en="In your browser">В вашем браузере</h3><p data-ru="Сайт хранит выбранные язык, тему, вид галереи и режим анимации в локальном хранилище браузера. Их можно сбросить, очистив данные этого сайта." data-en="The site stores your language, theme, gallery layout and motion preferences in local storage. Clear the site data in your browser to reset them.">Сайт хранит выбранные язык, тему, вид галереи и режим анимации в локальном хранилище браузера. Их можно сбросить, очистив данные этого сайта.</p>
+<h3 data-ru="При просмотре" data-en="While browsing">При просмотре</h3><p data-ru="В коде фотодневника нет рекламных трекеров, аналитических cookie и форм сбора данных. При загрузке страниц и фотографий хостинг может обрабатывать IP-адрес и технические данные запроса." data-en="The diary uses no advertising trackers, analytics cookies or data collection forms. When serving pages and images, the host may process your IP address and technical request data.">В коде фотодневника нет рекламных трекеров, аналитических cookie и форм сбора данных. При загрузке страниц и фотографий хостинг может обрабатывать IP-адрес и технические данные запроса.</p>
+<h3 data-ru="Сообщения" data-en="Messages">Сообщения</h3><p data-ru="Кнопки связи ведут в Telegram. Вы сами выбираете, что отправить команде. У Telegram, Instagram и TikTok свои правила обработки данных. По вопросам об опубликованных материалах напишите нам." data-en="Contact links open Telegram. You choose what to send to the team. Telegram, Instagram and TikTok have their own privacy policies. Contact us about material published here.">Кнопки связи ведут в Telegram. Вы сами выбираете, что отправить команде. У Telegram, Instagram и TikTok свои правила обработки данных. По вопросам об опубликованных материалах напишите нам.</p>
+ <a href="https://t.me/aessqqwx" class="pill" target="_blank" rel="noopener noreferrer"><span data-ru="Написать @aessqqwx" data-en="Message @aessqqwx">Написать @aessqqwx</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a>
+</div></dialog>
+<dialog class="modal doc" id="rights" aria-labelledby="rights-title"><div class="modal-inner">
+ <button class="icon-button modal-close" type="button" data-close aria-label="Закрыть" data-aria-ru="Закрыть" data-aria-en="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+ <h2 id="rights-title"><span data-ru="Авторские права" data-en="Photo credits and rights">Авторские права</span></h2>
+ <h3 data-ru="Фотографы" data-en="Photographers">Фотографы</h3><p data-ru="Права на снимки остаются у их авторов. В канале публикуются работы нескольких человек. Если вы не нашли подпись, уточните у команды, кому принадлежит кадр." data-en="Photographers retain the rights to their photographs. Several people contribute to the channel. Ask the team about any missing credits.">Права на снимки остаются у их авторов. В канале публикуются работы нескольких человек. Если вы не нашли подпись, уточните у команды, кому принадлежит кадр.</p>
+<h3 data-ru="Некоммерческий репост" data-en="Non-commercial sharing">Некоммерческий репост</h3><p data-ru="Можно переслать исходный пост или поделиться ссылкой на него. Сохраните имя или ник фотографа, если он указан, и ссылку на Quiet Light. В Instagram отметьте @quiet.light.photo." data-en="Forward the original post or share a link. Preserve the photographer’s name or handle when credited, along with a link to Quiet Light. On Instagram, tag @quiet.light.photo.">Можно переслать исходный пост или поделиться ссылкой на него. Сохраните имя или ник фотографа, если он указан, и ссылку на Quiet Light. В Instagram отметьте @quiet.light.photo.</p>
+<h3 data-ru="Другие способы использования" data-en="Other uses">Другие способы использования</h3><p data-ru="Для публикации отдельного файла, печати, изменения кадра или использования в рекламе сначала получите согласие автора. Пришлите ссылку на работу и расскажите, где хотите её использовать." data-en="Get permission from the photographer before reuploading a file, printing, editing or using a photograph in advertising. Send a link to the work and describe your intended use.">Для публикации отдельного файла, печати, изменения кадра или использования в рекламе сначала получите согласие автора. Пришлите ссылку на работу и расскажите, где хотите её использовать.</p>
+ <a href="https://t.me/aessqqwx" class="pill" target="_blank" rel="noopener noreferrer"><span data-ru="Написать @aessqqwx" data-en="Message @aessqqwx">Написать @aessqqwx</span><svg aria-hidden="true"><use href="#i-expand"/></svg></a>
+</div></dialog>
 <dialog class="modal" id="donate-dialog" aria-labelledby="donate-title">
   <div class="modal-inner"><button class="icon-button modal-close" type="button" data-close aria-label="Закрыть" data-aria-ru="Закрыть" data-aria-en="Close"><svg class="" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
     <svg class="modal-symbol" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><h2 data-ru="Пусть света будет больше." data-en="Make room for more light." id="donate-title">Пусть света будет больше.</h2>

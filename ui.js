@@ -20,7 +20,7 @@ export const selection=['spiral','fern','archive-13','milky-way','golden-hour','
 export const categories={city:['Город','City'],nature:['Природа','Nature'],motion:['Движение','Motion'],details:['Детали','Details']};
 export const category=p=>t(...(special[p.id]||categories[p.topic]));
 const special={spiral:['Архитектура','Architecture'],'milky-way':['Ночное небо','Night sky'],lantern:['Свет','Light'],perspective:['Архитектура','Architecture']};
-export const colors=['#c8dcec','#8bca9a','#d2a780','#9de1d6','#f3ac5c','#ffc563','#679fff','#b7a294','#b8baea','#e2dfdf','#3cbdfe','#caab9c','#ef535b','#ffc695'];
+export const colors=['#ffd596','#e0aa63','#e19048','#f6cc90','#fcaa4a','#ffd480','#e9a261','#c79471','#f4be82','#fee1b2','#ffbc66','#dda263','#e78041','#ffc695'];
 export const focus=el=>el?.focus({preventScroll:true});
 export function trap(e,parent){
  if(e.key!=='Tab')return;
@@ -42,14 +42,28 @@ export function lazy(el,fn,margin='35% 0px'){
    started=true;fn().catch(e=>{started=false;console.warn('Optional scene unavailable',e)})};
  inView(el,v=>{near=v;run()},margin);reduced.addEventListener('change',run);
 }
+
+// A single clock for inertial scrolling, the camera, glass and petals.
+// Offscreen observers remove their callbacks from the frame altogether.
+const frames=new Set();
+let last=0,id;
+function tick(now){
+ id=0;
+ if(document.hidden||reduced.matches){last=0;return}
+ const dt=last?Math.min(.05,(now-last)/1000):1/60;
+ last=now;
+ for(const fn of frames)fn(dt,now/1000);
+ wake()
+}
+function wake(){if(!id&&!document.hidden&&!reduced.matches&&frames.size)id=requestAnimationFrame(tick)}
+document.addEventListener('visibilitychange',wake);
+reduced.addEventListener('change',wake);
 export function loop(el,paint,enabled=()=>true){
- let prev=0,frame=0,visible=false;
- function tick(now){
-   frame=0;if(!visible||document.hidden||reduced.matches||!enabled()){prev=0;return}
-   const dt=prev?Math.min(.05,(now-prev)/1000):1/60;prev=now;
-   paint(dt,now/1000);frame=requestAnimationFrame(tick);
+ let visible=!el;
+ function sync(){
+   if(visible&&enabled()){frames.add(paint);wake()}
+   else frames.delete(paint)
  }
- function sync(){if(!frame)frame=requestAnimationFrame(tick)}
- inView(el,v=>{visible=v;sync()});document.addEventListener('visibilitychange',sync);reduced.addEventListener('change',sync);
- return sync
+ if(el)inView(el,v=>{visible=v;sync()},'80px 0px');
+ reduced.addEventListener('change',sync);sync();return sync
 }

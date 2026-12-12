@@ -1,9 +1,10 @@
-import {$,$$,root,save,t,reduced,motion,focus,trap,file,shots,selection,inView,lazy,lockScroll} from './ui.js';
+import {$,$$,root,save,t,reduced,focus,trap,file,shots,selection,lockScroll} from './ui.js';
+import {mountReveals,travelTo,stopTravel} from './motion.js';
 import './opening.js';
 
 const header=$('.bar'),pop=$('#contacts'),menu=$('#mobile-nav'),burger=$('.burger'),contact=$('.contact-toggle');
 function toggleMenu(on,restore=false){
- if(on)toggleContact(false);
+ if(on){stopTravel();toggleContact(false)}
  document.body.classList.toggle('menu-open',on);burger.setAttribute('aria-expanded',on);menu.inert=!on;
  burger.setAttribute('aria-label',on?t('Закрыть меню','Close menu'):t('Открыть меню','Open menu'));
  if(on)focus($('a',menu));else if(restore)focus(burger);
@@ -35,14 +36,15 @@ $$('.theme').forEach(el=>el.onclick=()=>{
  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('theme',root.dataset.theme);
  document.dispatchEvent(new Event('theme'));trackHeader()
 });
-const sectionLinks=$$('.menu a');
+const sectionLinks=$$('.menu a'),footer=$('#footer');
 let lastColor;
 function trackHeader(){
  const past=$('#gallery').getBoundingClientRect().top<=header.offsetHeight*.6;
  header.classList.toggle('past',past);
- const about=$('#about').getBoundingClientRect(),overGlass=about.top<header.offsetHeight*.6&&about.bottom>header.offsetHeight*.6;
- header.classList.toggle('over-glass',overGlass);
- const color=past&&!overGlass&&root.dataset.theme==='light'?'#f5f3f2':'#050507';
+ header.classList.toggle('at-end',footer.getBoundingClientRect().top<innerHeight*.84);
+ const about=$('#about').getBoundingClientRect();
+ if((about.bottom<0||about.top>innerHeight)&&$('#glass').classList.contains('reading'))write(false,false);
+ const color=past&&root.dataset.theme==='light'?'#f8f3ec':'#070605';
  if(color!==lastColor){$('meta[name="theme-color"]').content=color;lastColor=color}
  for(const a of sectionLinks){
    const b=$(a.hash).getBoundingClientRect();
@@ -63,7 +65,6 @@ function updateGrid(){
  const visibles=group.slice(0,archiveCount);
  for(const {a} of shots){
    const show=visibles.some(p=>a===p.a);
-   if(a.hidden&&show&&!reduced.matches)a.animate([{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'none'}],{duration:480,delay:(visibles.findIndex(p=>p.a===a)%4)*45,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'});
    a.hidden=!show
  }
  archiveText();
@@ -71,7 +72,7 @@ function updateGrid(){
 function showArchive(on){archive.hidden=!on;updateGrid()}
 toggle.onclick=()=>showArchive(archive.hidden);
 more.onclick=()=>{const first=group[archiveCount];archiveCount+=12;updateGrid();if(first)focus(first.a)};
-collapse.onclick=()=>{archiveCount=8;updateGrid();$('#archive').scrollIntoView({behavior:motion()});focus(more)};
+collapse.onclick=()=>{archiveCount=8;updateGrid();travelTo($('#archive'));focus(more)};
 $$('[data-archive-filter]').forEach(el=>el.onclick=()=>{
  const key=el.dataset.archiveFilter;
  $$('[data-archive-filter]').forEach(b=>b.setAttribute('aria-pressed',b===el));
@@ -79,11 +80,12 @@ $$('[data-archive-filter]').forEach(el=>el.onclick=()=>{
 });
 document.addEventListener('language',archiveText);showArchive(location.hash.startsWith('#archive'));
 function route(hash,instant=false){
- const target=document.getElementById(hash.slice(1));if(!target)return;
+ const target=document.getElementById(hash==='#selected-title'?'gallery':hash.slice(1));if(!target)return;
  if(hash.startsWith('#archive'))showArchive(true);
+ if(hash==='#about'&&$('#glass').classList.contains('reading'))write(false,false);
  closePanels();
  document.dispatchEvent(new Event('navigate'));
- target.scrollIntoView({behavior:instant?'instant':motion(),block:'start'});
+ travelTo(target,instant);
  if(target.tabIndex===-1&&!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
  focus(target)
 }
@@ -139,24 +141,28 @@ $$('.photo').forEach(el=>el.onclick=e=>{
  const items=story?$$('.photo',story).map(a=>shots.find(p=>p.id===a.dataset.photo)):group;
  lightbox(items,items.findIndex(p=>p.id===el.dataset.photo));
 });
-for(const el of $$('[data-enter]')){
- const observer=inView(el,yes=>{if(!yes)return;observer.disconnect();
-   if(reduced.matches)return;
-   el.animate([{opacity:0,transform:'translateY(26px)'},{opacity:1,transform:'none'}],{duration:740,easing:'cubic-bezier(.22,1,.36,1)'});
-   $$('.crop',el).forEach((m,i)=>m.animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 0 0 0)'}],{duration:850,delay:70*i,fill:'backwards',easing:'cubic-bezier(.22,1,.36,1)'}))
- })
-}
+$$('[data-doc]').forEach(button=>button.onclick=()=>{
+ const modal=document.getElementById(button.dataset.doc);modal.showModal();modal.scrollTop=0
+});
+$$('.qa button').forEach(button=>button.onclick=()=>{
+ const expanded=button.getAttribute('aria-expanded')==='true';
+ button.setAttribute('aria-expanded',!expanded);
+ document.getElementById(button.getAttribute('aria-controls')).inert=expanded
+});
+mountReveals();
 language();trackHeader();
 addEventListener('load',()=>{if(location.hash&&scrollY<2)route(location.hash,true)},{once:true});
 for(const name of ['wheel','touchmove'])document.addEventListener(name,lockScroll,{passive:false});
 import('./carousel.js').then(m=>m.mount(lightbox,closePanels));
 const glass=$('#glass'),read=$('#read'),back=$('#backglass');
-function write(on){
+function write(on,restore=true){
+ if(on)travelTo($('#about'));
  glass.classList.toggle('reading',on);$('.paper').inert=!on;$('#slab').inert=on;
  glass.dispatchEvent(new Event('readchange'));
  if(on)$('.paper article').scrollTop=0;
- focus(on?back:read);
+ if(restore)focus(on?back:read);
 }
 read.onclick=()=>write(true);back.onclick=()=>write(false);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&glass.classList.contains('reading'))write(false)});
-lazy(glass,async()=>{const {mountGlass}=await import('./glass.js');mountGlass(glass)});
+import {mountGlass} from './glass.js';
+mountGlass(glass);

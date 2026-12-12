@@ -1,7 +1,6 @@
-import {$,$$,root,clamp,smooth,reduced,slow,lite,save,lazy,inView,t} from './ui.js';
-
-const garden=$('.scenery'),cover=$('.cover'),copy=$('.hero-copy'),ton=$('.ton'),edge=$('.edge');
-const pointer={x:0,y:0,overHero:false},fine=matchMedia('(hover:hover) and (pointer:fine)');
+import {$,$$,root,clamp,smooth,reduced,slow,lite,save} from './ui.js';
+import {pointer} from './motion.js';
+const garden=$('.scenery'),cover=$('.cover'),copy=$('.hero-copy'),edge=$('.edge');
 const state={pointer,progress:0,burst:false};
 function changeMode(){
  root.classList.toggle('still',reduced.matches);
@@ -12,37 +11,25 @@ $$('.low').forEach(el=>el.onclick=()=>{
  root.classList.toggle('lite');save('lite',lite()?'on':'off');save('motion',lite()?'off':'on');changeMode()
 });
 slow.addEventListener('change',changeMode);changeMode();
-cover.onpointermove=e=>{
- pointer.x=2*e.clientX/cover.clientWidth-1;pointer.y=1-2*e.clientY/cover.clientHeight;pointer.overHero=true;
-};
-cover.onpointerleave=()=>{pointer.x=pointer.y=0;pointer.overHero=false};
-function scene(on){
- if(on!==ton.hasAttribute('data-scene-off'))return;
- ton.toggleAttribute('data-scene-off',!on);ton.dispatchEvent(new Event('scenevisibility'))
-}
-let active=true,scheduled=false,tonReady=false;
-function render(){
- scheduled=false;
- const p=state.progress=reduced.matches?0:clamp(scrollY/Math.max(1,$('#top').offsetHeight-cover.offsetHeight));
- const exit=smooth(.03,.46,p),pan=smooth(.1,.74,p);
- copy.style.transform='translateY('+(-60*exit)+'px) scale('+(1+.14*exit)+')';
- copy.style.opacity=1-exit;copy.inert=exit>.92;edge.style.opacity=1-exit;edge.inert=exit>.92;
- garden.style.transform='scale('+(1+.64*pan)+')';garden.style.opacity=1-pan;
- ton.style.opacity=smooth(.19,.62,p)*(1-smooth(.8,1,p)*.25);
- ton.style.transform='scale('+(.62+1.12*smooth(.28,1,p))+') rotate('+(12*p-9)+'deg)';
- const live=active&&p>.12&&!reduced.matches;
- if(live&&!tonReady){
-   tonReady=true;
-   import('./ton-scene.js').then(m=>m.mountTon(ton,reduced,fine,pointer)).catch(()=>{tonReady=false});
- }
- scene(live)
-}
-function queue(){if(!scheduled&&active){requestAnimationFrame(render);scheduled=true}}
-addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);reduced.addEventListener('change',render);
-inView(cover,v=>{active=v;render()});
-lazy(cover,async()=>{const {gardenScene}=await import('./atmosphere.js');await gardenScene(garden,state)},'0px');
-render();
 
+function position(){
+ const p=state.progress=clamp(scrollY/Math.max(1,cover.clientHeight));
+ const exit=reduced.matches?0:smooth(.015,.57,p);
+ copy.style.transform='translate3d(0,'+(-Math.min(innerHeight*.25,200)*exit)+'px,0)';
+ copy.style.opacity=1-exit;copy.inert=exit>.92;edge.style.opacity=1-exit;edge.inert=exit>.92;
+ garden.style.opacity=1-smooth(.02,.85,p);
+ garden.style.visibility=p>=.85?'hidden':'visible';
+ if(p>.85)state.burst=false
+}
+position();addEventListener('scroll',position,{passive:true});addEventListener('resize',position);
+let loading=false;
+function prepare(){
+ position();
+ if(loading||reduced.matches)return;
+ loading=true;
+ import('./atmosphere.js').then(m=>m.gardenScene(garden,state)).catch(()=>{loading=false})
+}
+prepare();reduced.addEventListener('change',prepare);
 // Sound is generated locally. No network request or playback before a gesture.
 let ctx,volume,filter;
 function startSound(){

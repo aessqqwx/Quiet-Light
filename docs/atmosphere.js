@@ -64,96 +64,117 @@ function canopy(canvas,image,state){
   gl.drawArrays(gl.POINTS,0,Math.ceil(w/4)*Math.ceil(h/4))
  }
 }
-function sprite(a,b,blur){
- const image=document.createElement('canvas');image.width=image.height=104;
- const c=image.getContext('2d');c.translate(52,52);c.filter='blur('+blur+'px)';
- const fill=c.createLinearGradient(0,-29,0,29);fill.addColorStop(0,b);fill.addColorStop(1,a);
+
+// Render a small bank of back-lit petals once. Each sprite includes its
+// depth-of-field blur, so a moving petal only costs a drawImage.
+function sprite(dark,light,softness){
+ const image=document.createElement('canvas');image.width=image.height=112;
+ const c=image.getContext('2d');c.translate(56,56);
+ const fill=c.createLinearGradient(-24,18,8,-28);
+ fill.addColorStop(0,dark);fill.addColorStop(.79,light);fill.addColorStop(1,'#ffe9b8');
  c.fillStyle=fill;c.beginPath();c.moveTo(0,30);
  c.bezierCurveTo(-31,-1,-17,-34,-2.5,-28);c.lineTo(0,-24);c.lineTo(2.5,-28);
- c.bezierCurveTo(22,-30,29,2,0,30);c.fill();return image
+ c.bezierCurveTo(22,-30,29,2,0,30);c.fill();
+ c.strokeStyle='#ffda91a8';c.lineWidth=2;c.stroke();
+ const soft=document.createElement('canvas');soft.width=soft.height=112;
+ const b=soft.getContext('2d');
+ if('filter' in b){b.filter='blur('+softness+'px)';b.drawImage(image,0,0)}
+ else{
+  // A finite blur kernel for Safari versions without canvas filters.
+  for(let i=0;i<80;i++){
+   const a=i*2.4,r=Math.sqrt(-2*Math.log((i+.5)/80))*softness;
+   b.globalAlpha=.017;b.drawImage(image,r*Math.cos(a),r*Math.sin(a))
+  }
+ }
+ return soft
 }
-export async function gardenScene(el,state){
- const img=$('#arbor'),sky=$('#blossoms'),dust=$('#petals'),c=dust.getContext('2d');
- await img.decode();
- let gpu;
- try{gpu=canopy(sky,img,state)}catch{gpu=null}
- const atlas=[['#c93a7c','#ffc2de'],['#d8466e','#ffd0d9'],['#7c4ad0','#e0cbff'],['#e2804a','#ffdcb4'],['#b0378f','#ffb3e0']].map(([a,b])=>[0,1.5,4,8].map(n=>sprite(a,b,n)));
- let w,h,petals=[],motes=[],burst=0,x=0,y=0,hover=0,time=0;
- const sparks=['#ffaf77','#f7a7c7','#c7a6ff','#ffd9b1'].map(color=>{
-  const sprite=document.createElement('canvas');sprite.width=sprite.height=64;
-  const brush=sprite.getContext('2d'),glow=brush.createRadialGradient(32,32,0,32,32,32);
-  glow.addColorStop(0,'#fffaef');glow.addColorStop(.12,color+'ee');glow.addColorStop(.34,color+'50');glow.addColorStop(1,color+'00');
-  brush.fillStyle=glow;brush.fillRect(0,0,64,64);return sprite
- });
- const rnd=Math.random;
- function petal(fresh){
-  const z=rnd(),set=atlas[Math.floor(rnd()*5)];
-  return {x:rnd()*w,y:fresh?rnd()*h:-60-rnd()*280,z,size:9+z*z*44,fall:18+z*46+rnd()*10,
-   sway:14+rnd()*30,a:rnd()*6.28,osc:.5+rnd()*.9,spin:rnd()*1.6-.8,flip:1.2+rnd()*2.2,vx:0,vy:0,
-   image:set[z>.88?3:z>.72?2:z<.12?1:0]}
+const tones=[['#a9601a','#ffca68'],['#8e4117','#efa964'],['#814452','#df9e93'],['#593257','#cba2c3'],['#9b5316','#ffe1a2']];
+const rnd=Math.random;
+function layer(canvas,index){
+ const c=canvas.getContext('2d',{alpha:true});
+ const min=[8,14,22][index],blur=[17,4.6,9][index],opacity=[.42,.51,.50][index];
+ const atlas=tones.map(pair=>sprite(...pair,blur));
+ let petals=[],w,h,motes=[];
+ function seed(fresh){
+  const z=rnd();
+  return {x:rnd()*(w+32)-16,y:fresh?-40-rnd()*100:rnd()*h,
+    speed:(18+index*17)+z*15,d:min+(index===2?12:6)*z,a:rnd()*6.28,turn:rnd()*1.45-.725,
+    flip:1.2+rnd()*2.2,sway:14+rnd()*30,osc:.5+rnd()*.9,r:0,b:0,
+    image:atlas[Math.floor(rnd()*(index?5:3))],alpha:(.65+.35*z)*opacity}
  }
- function size(){
-  w=el.clientWidth;h=el.clientHeight;
-  const ratio=Math.min(devicePixelRatio,1.7,Math.sqrt(2300000/(w*h)));
-  dust.width=w*ratio;dust.height=h*ratio;c.setTransform(ratio,0,0,ratio,0,0);
-  const r=Math.min(1.35,Math.sqrt(1610000/(w*h)));sky.width=w*r;sky.height=h*r;
-  petals=Array.from({length:clamp(w*h/19000,30,80)},()=>petal(true));
-  motes=Array.from({length:Math.min(950,w*h/1400)},()=>[rnd(),rnd(),rnd(),rnd()*6.28])
+ function resize(){
+  w=innerWidth;h=innerHeight;
+  const ratio=Math.min([.6,1.3,.75][index],devicePixelRatio,Math.sqrt(1400000/(w*h)));
+  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
+  c.setTransform(ratio,0,0,ratio,0,0);
+  const n=Math.round(clamp(w*h/58000,9,24));
+  petals=Array.from({length:[n,Math.round(n*.72),w<900?4:6][index]},()=>seed(false));
+  if(!index)motes=Array.from({length:n*5},()=>[rnd()*w,rnd()*h,rnd(),rnd()*6.28])
  }
- size();new ResizeObserver(size).observe(el);
- const halo=c.createRadialGradient(0,0,0,0,0,1);halo.addColorStop(0,'#efc7ff55');halo.addColorStop(1,'#a565ff00');
- function frame(dt){
-  const {pointer:p,progress}=state,k=1-Math.exp(-dt*3);
-  x+=(p.x-x)*k;y+=(p.y-y)*k;hover+=(Number(p.overHero)-hover)*k;
-  const goal=Math.max(+state.burst,smooth(.025,.53,progress));
-  burst+=(goal-burst)*Math.min(1,dt*(goal>burst?2.5:3));if(burst<.001)burst=0;
-  time+=dt*(1-.88*burst);
-  const b=smooth(0,1,burst);
-  if(gpu){
-    if(burst||sky.style.visibility!=='hidden')gpu(time,burst,x,y,hover);
-    sky.style.visibility=burst?'visible':'hidden';
+ resize();
+ addEventListener('resize',()=>{if(w!==innerWidth||Math.abs(h-innerHeight)>110)resize()});
+ return (dt,time,p,burst,air)=>{
+  c.clearRect(0,0,w,h);
+  const mx=(1+p.x)*w*.5,my=(1+p.y)*h*.5;
+  c.fillStyle='#ffce79';
+  for(const [x,y,z,a] of motes){
+   const u=x+Math.sin(time*.49+a)*24, v=h-(h+y+time*(4+z*13))%h;
+   const glow=clamp(1-Math.hypot(u-mx,v-my)/160)*p.power;
+   c.globalAlpha=.13+.33*(.5+.5*Math.sin(time*(1+z)+a))+.4*glow;
+   c.beginPath();c.arc(u,v,.5+z+glow*1.35,0,6.29);c.fill()
   }
-  img.style.opacity=1-smooth(.03,.81,burst);
-  img.style.transform='translate3d('+(-x*9)+'px,'+(y*7)+'px,0) scale('+(1.034+.009*Math.sin(time*.4)+b*.15)+')';
-  c.clearRect(0,0,w,h);const mx=(x+1)*w/2,my=(1-y)*h/2;
-  if(hover>.02){
-   c.save();c.translate(mx,my);const radius=Math.min(w*.36,h*.33);c.scale(radius,radius);
-   c.globalCompositeOperation='screen';c.globalAlpha=hover*.6;c.fillStyle=halo;c.fillRect(-1,-1,2,2);c.restore()
-  }
-  c.fillStyle='#ffdee6';
-  for(let i=0;i<motes.length;i++){
-    const [u,v,z,a]=motes[i],dx=(u-.5)*w,dy=(v-.5)*h;
-    let px=w*.5+dx*(1+progress*.48)+Math.sin(a+time*.16)*10-x*18*z,
-        py=h*.5+dy*(1+progress*.48)+Math.cos(a+time*.21)*12+y*9*z;
-    if(!gpu&&b>.002){
-      px+=b*(dx*.38+Math.sin(a+time*.11)*50);
-      py+=b*(dy*.35+Math.cos(a+time*.16)*38)
-    }
-    const rx=px-mx,ry=py-my,repel=hover*clamp(1-Math.hypot(rx,ry)/165);
-    px+=rx*repel*.58;py+=ry*repel*.58;
-    const r=.25+.62*z*z+repel*.65+(!gpu?b*1.6:0);
-    c.globalAlpha=clamp(.06+.16*(1+Math.sin(time*.56+a))+repel*.7+b*.15);
-    if(!gpu&&b>.002){
-     const radius=1+b*(2+19*z*z*z);
-     c.globalAlpha=clamp(c.globalAlpha+b*z*.43);
-     c.drawImage(sparks[i%4],px-radius,py-radius,radius*2,radius*2)
-    }else{c.beginPath();c.arc(px,py,r,0,6.284);c.fill()}
-  }
-  c.globalAlpha=1;
-  for(let i=0;i<petals.length;i++){
-   const f=petals[i],z=f.z,osc=f.a+time*f.osc;
-   f.vx+=(b*260*z*(f.x/w-.5)*2-f.vx)*dt*4;f.vy+=(b*160*z*(f.y/h-.5)*2-f.vy)*dt*4;
-   f.x+=f.vx*dt;f.y+=(f.fall*(1+.6*b)+f.vy)*dt;
-   const px=f.x+Math.sin(osc)*f.sway-x*30*(.2+z),py=f.y+y*17*(.2+z);
-   if(py>h+58||px< -90||px>w+90){petals[i]=petal(false);continue}
-   const rx=px-mx,ry=py-my,repel=hover*clamp(1-Math.hypot(rx,ry)/175);
+  for(const [i,f] of petals.entries()){
+   const osc=f.a+time*f.osc;
+   f.x+=Math.cos(osc*.34)*dt*6;f.y+=f.speed*dt*(1+.6*burst)-air*(index+1)*.025;
+   const x=f.x+Math.sin(osc)*f.sway-p.x*(index+1)*11;
+   const y=f.y+Math.cos(osc)*6-p.y*(index+1)*8;
+   const dx=x-mx,dy=y-my,d=Math.hypot(dx,dy)||1;
+   const push=clamp(1-d/140)*p.power*92;
+   f.r+=((dx/d*push+(x/w-.5)*burst*450)-f.r)*dt*4;
+   f.b+=((dy/d*push+(y/h-.5)*burst*230)-f.b)*dt*4;
    const flip=Math.abs(Math.cos(f.a+time*f.flip));
-   c.save();c.translate(px+repel*.46*rx,py+repel*.46*ry);c.rotate(f.a+time*f.spin);
-   c.globalAlpha=(.45+z*.44)*(.55+.45*flip)*(1-b*.62)*(1-.55*clamp(1-Math.abs(px/w-.5)*4));
-   c.scale(.25+.75*flip,1);c.drawImage(f.image,-f.size/2,-f.size/2,f.size,f.size);c.restore()
+   const size=f.d*1.88;
+   c.save();c.translate(x+f.r,y+f.b);c.rotate(f.a+time*f.turn+Math.sin(osc)*.5);
+   c.scale(.25+.75*flip,.82+.18*Math.cos(osc*.57));
+   c.globalAlpha=f.alpha*(.55+.45*flip);c.drawImage(f.image,-size*.5,-size*.5,size,size);
+   c.restore();
+   if(f.y>h+42||f.x<-72||f.x>w+72)petals[i]=seed(true)
   }
  }
- const sync=loop(el,frame,()=>state.progress<.76);
- addEventListener('scroll',sync,{passive:true});
- reduced.addEventListener('change',()=>{if(reduced.matches){img.removeAttribute('style');c.clearRect(0,0,w,h);sky.style.visibility='hidden'}})
+}
+
+export function gardenScene(el,state){
+ const sky=$('#blossoms'),arbor=$('#arbor'),planes=Array.from(document.querySelectorAll('.air'),layer);
+ const group=$('.flora'),pointer=state.pointer;
+ let gpu,time=0,burst=0,scroll=scrollY;
+ function resize(){
+  const r=Math.min(1.25,Math.sqrt(1350000/(innerWidth*innerHeight)));
+  sky.width=innerWidth*r;sky.height=innerHeight*r
+ }
+ function clear(){
+  if(!reduced.matches)return;
+  sky.hidden=true;group.style.opacity='';group.style.transform='';
+  el.style.removeProperty('--px');el.style.removeProperty('--py');burst=0
+ }
+ reduced.addEventListener('change',clear);
+ addEventListener('resize',resize);
+ loop(null,(dt)=>{
+  time+=dt;
+  const delta=clamp(scrollY-scroll,-65,65);scroll=scrollY;
+  const goal=Number(state.burst&&state.progress<.5);
+  burst+=(goal-burst)*Math.min(1,dt*(goal>burst?2.5:3));
+  if(burst<.001)burst=0;
+  if(state.progress<.88){
+   if(goal&&gpu===undefined&&arbor.naturalWidth){
+    try{resize();gpu=canopy(sky,arbor,state)}catch{gpu=null}
+   }
+   const b=smooth(0,1,burst);
+   sky.hidden=!gpu||!burst;
+   if(gpu&&burst)gpu(time,burst,pointer.x,-pointer.y,pointer.power);
+   group.style.opacity=1-(gpu?.91:.35)*b;
+   group.style.transform='translate3d(0,'+(-state.progress*innerHeight*.14)+'px,0) scale('+(1+.15*b+.2*state.progress)+')';
+   el.style.setProperty('--px',pointer.x);el.style.setProperty('--py',pointer.y);
+  }
+  for(const draw of planes)draw(dt,time,pointer,burst,delta)
+ })
 }
