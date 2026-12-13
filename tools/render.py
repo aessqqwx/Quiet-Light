@@ -146,9 +146,8 @@ page=f'''<!doctype html>
 <dialog class="modal" id="donate-dialog" aria-labelledby="donate-title">
   <div class="modal-inner"><button class="icon-button modal-close" type="button" data-close {aria('Закрыть','Close')}>{icon('close')}</button>
     {icon('heart','modal-symbol')}{txt('Пусть света будет больше.','Make room for more light.','h2','', 'id="donate-title"')}
-    {txt('Если канал тебе близок, можно поддержать его любым комфортным переводом.','If the channel means something to you, you can support it with any amount that feels right.','p','modal-desc')}
-    <dl class="donate-details"><dt>{txt('Номер карты','Card number')}</dt><dd id="card-number">2202 2092 2016 0609</dd></dl>
-    <button class="button button-primary" id="copy-card" type="button">{icon('copy')}{txt('Скопировать номер','Copy card number')}</button>
+    {txt('Если тебе близок Quiet Light, свяжись с командой канала.','If Quiet Light means something to you, get in touch with the team.','p','modal-desc')}
+    <a class="button button-primary" href="https://t.me/QuietLightPhoto?direct" target="_blank" rel="noopener noreferrer">{txt('Связаться с командой','Contact the team')}</a>
     {txt('Перевод добровольный. Номер копируется без пробелов.','Donations are voluntary. The number is copied without spaces.','p','modal-fineprint')}
   </div>
 </dialog>

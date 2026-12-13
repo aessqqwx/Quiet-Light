@@ -1,1 +1,17 @@
 verification/2026-10-04/*.png
+# Local configuration and secret files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa
+id_ed25519
+credentials.json
+secrets.json
+__pycache__/
+*.pyc
+.DS_Store

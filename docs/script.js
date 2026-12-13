@@ -53,32 +53,52 @@ function trackHeader(){
 }
 addEventListener('scroll',trackHeader,{passive:true});addEventListener('resize',trackHeader);
 const archive=$('#archive-details'),toggle=$('#archive-toggle'),more=$('#archive-more'),collapse=$('#archive-collapse');
-let archiveCount=8,group=shots;
+const initialArchiveCount=8,archiveBatch=12;
+let archiveCount=initialArchiveCount,group=shots,archiveFilter='all';
+function setHidden(el,hidden){if(el.hidden!==hidden)el.hidden=hidden}
 function archiveText(){
+ const count=Math.min(group.length,archiveCount),remaining=group.length-count;
  toggle.setAttribute('aria-expanded',!archive.hidden);
  $('span',toggle).textContent=archive.hidden?t('Открыть архив','Open archive'):t('Закрыть архив','Close archive');
- $('#archive-progress').textContent=Math.min(group.length,archiveCount)+' / '+group.length;
- more.hidden=group.length<=archiveCount;collapse.hidden=archiveCount<=8;
- $('span:last-child',more).textContent='+'+Math.min(12,Math.max(0,group.length-archiveCount));
+ const progress=$('#archive-progress'),summary=count+' / '+group.length;
+ if(progress.textContent!==summary)progress.textContent=summary;
+ setHidden(more,remaining===0);setHidden(collapse,count<=initialArchiveCount);
+ const amount=$('span:last-child',more),next='+'+Math.min(archiveBatch,remaining);
+ if(amount.textContent!==next)amount.textContent=next;
 }
 function updateGrid(){
- const visibles=group.slice(0,archiveCount);
- for(const {a} of shots){
-   const show=visibles.some(p=>a===p.a);
-   a.hidden=!show
- }
+ const visible=new Set(group.slice(0,archiveCount).map(p=>p.a));
+ // Keep existing cards in place. Only membership changes affect layout/observers.
+ for(const {a} of shots)setHidden(a,!visible.has(a));
  archiveText();
+ document.dispatchEvent(new Event('archivechange'));
 }
-function showArchive(on){archive.hidden=!on;updateGrid()}
+function showArchive(on){
+ setHidden(archive,!on);archiveText();
+ document.dispatchEvent(new Event('archivechange'));
+}
 toggle.onclick=()=>showArchive(archive.hidden);
-more.onclick=()=>{const first=group[archiveCount];archiveCount+=12;updateGrid();if(first)focus(first.a)};
-collapse.onclick=()=>{archiveCount=8;updateGrid();travelTo($('#archive'));focus(more)};
+more.onclick=()=>{
+ const first=group[archiveCount];
+ if(!first)return;
+ archiveCount=Math.min(group.length,archiveCount+archiveBatch);
+ updateGrid();focus(first.a);
+};
+collapse.onclick=()=>{
+ archiveCount=Math.min(initialArchiveCount,group.length);updateGrid();
+ // Read the new document geometry after the hidden cards leave the layout.
+ requestAnimationFrame(()=>{if(!archive.hidden){travelTo($('#archive'));focus(toggle)}});
+};
 $$('[data-archive-filter]').forEach(el=>el.onclick=()=>{
  const key=el.dataset.archiveFilter;
- $$('[data-archive-filter]').forEach(b=>b.setAttribute('aria-pressed',b===el));
- group=shots.filter(p=>key==='all'||p.topic===key);archiveCount=8;updateGrid();
+ if(key===archiveFilter)return;
+ archiveFilter=key;
+ $$('[data-archive-filter]').forEach(b=>{const pressed=String(b===el);if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed)});
+ group=shots.filter(p=>key==='all'||p.topic===key);
+ archiveCount=Math.min(initialArchiveCount,group.length);
+ updateGrid();
 });
-document.addEventListener('language',archiveText);showArchive(location.hash.startsWith('#archive'));
+document.addEventListener('language',archiveText);updateGrid();showArchive(location.hash.startsWith('#archive'));
 function route(hash,instant=false){
  const target=document.getElementById(hash==='#selected-title'?'gallery':hash.slice(1));if(!target)return;
  if(hash.startsWith('#archive'))showArchive(true);
@@ -106,12 +126,9 @@ async function copy(btn,str){
    input.select();const ok=document.execCommand('copy');input.remove();focus(btn);if(!ok)return notify(str)
  }
  btn.classList.add('copied');setTimeout(()=>btn.classList.remove('copied'),1800);
- if(btn.id==='copy-card'){
-  const label=$('span',btn);label.textContent=t('Скопировано','Copied');setTimeout(()=>label.textContent=label.dataset[root.lang],1800)
- }else notify(t('Скопировано','Copied'))
+ notify(t('Скопировано','Copied'))
 }
 $('.handle').onclick=e=>copy(e.currentTarget,e.currentTarget.dataset.copy);
-$('#copy-card').onclick=e=>copy(e.currentTarget,$('#card-number').textContent.replace(/\s/g,''));
 $('#support').onclick=()=>$('#donate-dialog').showModal();
 const viewer=$('#lightbox'),output=$('#lightbox-image');
 for(const dlg of $$('dialog')){

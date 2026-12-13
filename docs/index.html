@@ -2,6 +2,8 @@
 <html lang="ru" data-theme="dark">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4JlhqZTtRc7ecRRpPl2pYqnhOAMd2I0ICjTZVbfTkJg=' 'sha256-rrArFS7LNeX0aQyyjzK/FiLWw0jNz8Fu0MLt+NGEMKI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; worker-src 'none';">
+<meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#070605">
 <title>Quiet Light — визуальный дневник</title>
@@ -28,9 +30,9 @@
  setTimeout(()=>{html.classList.remove('starting');html.classList.add('ready')},4500);
 })()
 </script>
-<link rel="stylesheet" href="styles.css?v=amber26">
-<script type="importmap">{"imports": {"three": "./assets/vendor/three.module.min.js", "./opening.js": "./opening.js?v=amber26", "./atmosphere.js": "./atmosphere.js?v=amber26", "./motion.js": "./motion.js?v=amber26", "./ui.js": "./ui.js?v=amber26", "./glass.js": "./glass.js?v=amber26", "./carousel.js": "./carousel.js?v=amber26", "./vortex.js": "./vortex.js?v=amber26"}}</script>
-<script type="module" src="script.js?v=amber26"></script>
+<link rel="stylesheet" href="styles.css?v=archive261213">
+<script type="importmap">{"imports": {"three": "./assets/vendor/three.module.min.js", "./opening.js": "./opening.js?v=amber26", "./atmosphere.js": "./atmosphere.js?v=amber26", "./motion.js": "./motion.js?v=archive261213", "./ui.js": "./ui.js?v=amber26", "./glass.js": "./glass.js?v=amber26", "./carousel.js": "./carousel.js?v=amber26", "./vortex.js": "./vortex.js?v=amber26"}}</script>
+<script type="module" src="script.js?v=archive261213"></script>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" class="icon-sprite" aria-hidden="true"><defs>
@@ -377,9 +379,8 @@
 <dialog class="modal" id="donate-dialog" aria-labelledby="donate-title">
   <div class="modal-inner"><button class="icon-button modal-close" type="button" data-close aria-label="Закрыть" data-aria-ru="Закрыть" data-aria-en="Close"><svg class="" aria-hidden="true" focusable="false"><use href="#i-close"/></svg></button>
     <svg class="modal-symbol" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><h2 data-ru="Пусть света будет больше." data-en="Make room for more light." id="donate-title">Пусть света будет больше.</h2>
-    <p class="modal-desc" data-ru="Если канал тебе близок, можно поддержать его любым комфортным переводом." data-en="If the channel means something to you, you can support it with any amount that feels right." >Если канал тебе близок, можно поддержать его любым комфортным переводом.</p>
-    <dl class="donate-details"><dt><span data-ru="Номер карты" data-en="Card number" >Номер карты</span></dt><dd id="card-number">2202 2092 2016 0609</dd></dl>
-    <button class="button button-primary" id="copy-card" type="button"><svg class="" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><span data-ru="Скопировать номер" data-en="Copy card number" >Скопировать номер</span></button>
+    <p class="modal-desc" data-ru="Если тебе близок Quiet Light, свяжись с командой канала." data-en="If Quiet Light means something to you, get in touch with the team." >Если тебе близок Quiet Light, свяжись с командой канала.</p>
+    <a class="button button-primary" href="https://t.me/QuietLightPhoto?direct" target="_blank" rel="noopener noreferrer"><span data-ru="Связаться с командой" data-en="Contact the team">Связаться с командой</span></a>
     <p class="modal-fineprint" data-ru="Перевод добровольный. Номер копируется без пробелов." data-en="Donations are voluntary. The number is copied without spaces." >Перевод добровольный. Номер копируется без пробелов.</p>
   </div>
 </dialog>
