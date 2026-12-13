@@ -11,7 +11,7 @@ The final audit specification, stage 9, defines this release. These are checks o
 - Lightbox: open, previous/next, keyboard arrows, explicit Tab/Shift+Tab loop, Escape and return to original focus. Slow/out-of-order full-image responses cannot replace the current photograph; failed full images retain preview and readable status.
 - Emulated touch/DPR2: coarse/no-hover state, persistent opening hint, one tap, horizontal swipe, vertical gesture, two-finger pinch. The pinch changed viewport scale without advancing the photograph.
 - Menu: open/close, anchor, Escape and resize. Fixed focus loss when changing from the open mobile menu to desktop; focus now moves to the visible Telegram link.
-- RU/EN and theme persistence, exact social URLs, SVG Instagram, support dialog and clipboard value `2202209220160609`.
+- RU/EN and theme persistence, exact social URLs, SVG Instagram, support dialog and clipboard confirmation (historical test).
 - Reduced motion before loading and switched live, deep link, no JavaScript, missing Anime.js and missing font. Primary content and Telegram remain available.
 - Automated axe WCAG-tag checks in RU/EN × both themes and an open lightbox found zero violations. Colour contrast returned a manual-review item because of layered backgrounds; this is not a claim of complete WCAG conformance. Neutral text and CTA colour pairs are opaque; the Ambient centre is kept opaque beneath text. Forced-colours focus outline was checked.
 - No JavaScript errors or failed local HTTP responses in the normal flow.
@@ -41,7 +41,7 @@ The redesign was merged into `main` as commit `7a2751368b1b42187579c75fcaa7a44cf
 - New hero, pre-image Telegram CTA, Russian/English and dark/light switching work on the published host.
 - Main-story lightbox loads full reaching-hands image at 1200px; the restored blue-motion photograph loads at 1616px. Next, keyboard arrow, Escape and focus return were exercised.
 - Archive opens with eight photographs, expands to twenty and collapses to eight, then closes normally.
-- Published Instagram/TikTok/Telegram URLs and the support number match the required values; the copy action displays its successful confirmation.
+- Published Instagram/TikTok/Telegram URLs match the required values; the legacy copy action displayed its confirmation.
 - The final Ambient invitation and opaque Telegram CTA were inspected visually after publication.
 
 The 40 layout combinations, mobile emulation, accessibility and throttled performance results above are local QA. They were not all repeated on the published host. The remaining device/browser limits still apply.

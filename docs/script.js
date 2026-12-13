@@ -106,12 +106,9 @@ async function copy(btn,str){
    input.select();const ok=document.execCommand('copy');input.remove();focus(btn);if(!ok)return notify(str)
  }
  btn.classList.add('copied');setTimeout(()=>btn.classList.remove('copied'),1800);
- if(btn.id==='copy-card'){
-  const label=$('span',btn);label.textContent=t('Скопировано','Copied');setTimeout(()=>label.textContent=label.dataset[root.lang],1800)
- }else notify(t('Скопировано','Copied'))
+ notify(t('Скопировано','Copied'))
 }
 $('.handle').onclick=e=>copy(e.currentTarget,e.currentTarget.dataset.copy);
-$('#copy-card').onclick=e=>copy(e.currentTarget,$('#card-number').textContent.replace(/\s/g,''));
 $('#support').onclick=()=>$('#donate-dialog').showModal();
 const viewer=$('#lightbox'),output=$('#lightbox-image');
 for(const dlg of $$('dialog')){
