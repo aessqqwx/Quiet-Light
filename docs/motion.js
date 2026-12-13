@@ -70,17 +70,26 @@ export function mountReveals(){
  $$('.photo').forEach((a,i)=>{
   const photo=$('.crop',a),image=$('img',a),story=a.closest('.story'),label=$('.label',a);
   const fromLeft=story?i%3===0:i%2===0;
-  watch(a,({top,height},vh)=>{
-   const stagger=innerWidth<620?(i%2)*.025:(story?i%3:i%4)*.03;
-   const p=smooth(0,.29,(vh-top)/vh-stagger);
+  const archivePhoto=!!a.closest('#archive-grid');
+  let revealed=0;
+  function draw(p,parallax){
    const v=(1-p)*100;
    const l=fromLeft?0:v,r=fromLeft?100:100-v;
    const a0=(1-p)*16;
    photo.style.clipPath=p===1?'none':'polygon('+l+'% '+a0+'%, '+r+'% 0%, '+(r-a0)+'% '+(100-v*.4)+'%, '+(l+a0)+'% 100%)';
    photo.style.opacity=Math.min(1,p*2);
-   image.style.transform='translateY('+((.5-clamp((vh-top)/(vh+height)))*6)+'%) scale('+(1.065+(1-p)*.08)+')';
-   label.style.opacity=p
-  })
+   image.style.transform='translateY('+((.5-parallax)*6)+'%) scale('+(1.065+(1-p)*.08)+')';
+   label.style.opacity=p;
+  }
+  // Prepare unseen archive cards once. Their reveal progress survives filtering,
+  // pagination, closing/reopening the archive, and scrolling backwards.
+  if(archivePhoto&&!reduced.matches)draw(0,.5);
+  watch(a,({top,height},vh)=>{
+   const stagger=innerWidth<620?(i%2)*.025:(story?i%3:i%4)*.03;
+   const next=smooth(0,.29,(vh-top)/vh-stagger);
+   const p=archivePhoto?(revealed=Math.max(revealed,next)):next;
+   draw(p,clamp((vh-top)/(vh+height)));
+  });
  });
  $$('.chapter,.qa,.story h3,.section-title,#join>div,.foot-grid>div').forEach((el,i)=>{
   watch(el,({top},vh)=>{
@@ -99,6 +108,7 @@ export function mountReveals(){
  });
  addEventListener('resize',markDirty);
  document.addEventListener('language',markDirty);
+ document.addEventListener('archivechange',markDirty);
  new ResizeObserver(markDirty).observe(document.body);
  reduced.addEventListener('change',markDirty);
  loop(null,()=>{
@@ -106,6 +116,8 @@ export function mountReveals(){
   previous=scrollY;dirty=false;
   const vh=innerHeight;
   const batch=Array.from(visible,([el,render])=>[el.getBoundingClientRect(),render]);
-  for(const [bounds,render] of batch)render(bounds,vh)
+  // An IO callback can lag behind a visibility change by one frame.
+  // Never calculate progress from a hidden element's zero rectangle.
+  for(const [bounds,render] of batch)if(bounds.width>0&&bounds.height>0)render(bounds,vh)
  });
 }

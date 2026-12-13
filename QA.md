@@ -45,3 +45,16 @@ The redesign was merged into `main` as commit `7a2751368b1b42187579c75fcaa7a44cf
 - The final Ambient invitation and opaque Telegram CTA were inspected visually after publication.
 
 The 40 layout combinations, mobile emulation, accessibility and throttled performance results above are local QA. They were not all repeated on the published host. The remaining device/browser limits still apply.
+
+## Archive regression — 13 December 2026
+
+The current 51-photo archive loads 8 → 20 → 32 → 44 → 51. Older 43-photo measurements above refer to an earlier version of the gallery. Motion currently has eight photos, so neither pagination nor collapse should appear for that filter.
+
+`python3 tools/test_archive.py` uses Chrome and ChromeDriver already installed on the GitHub Ubuntu runner. It checks:
+
+- RU/EN at 320×568, 390×844, 768×1024 and 1440×900, including every batch and the incomplete final desktop row.
+- Two-line desktop/tablet and three-line mobile caption reserves, with temporary one-, two- and three-line test labels and the actual archive titles.
+- Existing card positions and scroll position while appending, plus mutation checks that only newly visible cards receive a changed `hidden` attribute.
+- Three cycles of the Motion filter, rendering all its photos, collapse when available, closing/reopening and returning to All. The Nature filter is additionally tested because it requires a partial final batch.
+- Counter/button consistency, no horizontal overflow, featured caption geometry, and preservation of a completed archive reveal with normal motion enabled.
+- Browser JavaScript and CSP errors. Results are in the Archive browser QA workflow; no physical-device or Safari result is implied.

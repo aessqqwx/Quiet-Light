@@ -363,9 +363,9 @@ em{font-family:Instrument,"Times New Roman",serif;font-weight:400;font-size:1.13
 .label{display:block;margin-top:12px;font-size:15px;font-weight:450;color:var(--soft)}
 .photo:is(:hover,:focus-visible) .crop svg{opacity:1;transform:none}
 .photo:is(:hover,:focus-visible) img{scale:1.045}
-.story .photo:first-child{grid-row:span 2;align-self:stretch}
+.story .photo:first-child{display:grid;grid-template-rows:minmax(0,1fr) auto;grid-row:span 2;align-self:stretch}
 .story .crop{aspect-ratio:1.7}
-.story .photo:first-child .crop{aspect-ratio:auto;height:calc(100% - 34px)}
+.story .photo:first-child .crop{aspect-ratio:auto;height:auto;min-height:0}
 .story:nth-child(2) h3{grid-column:2;grid-row:1;margin-left:12%}
 .story:nth-child(2){grid-template-columns:1fr 24%}
 .story:nth-child(2)>div{grid-column:1;grid-row:1}
@@ -375,6 +375,10 @@ em{font-family:Instrument,"Times New Roman",serif;font-weight:400;font-size:1.13
 #archive-details{padding-top:clamp(24px,4vw,70px)}
 #archive-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 16px}
 #archive-grid .crop{aspect-ratio:1.28}
+/* Reserve the same caption height for every visible card, even in a partial row. */
+#archive-grid .label,.story .label{line-height:1.45;min-height:2.9em;overflow-wrap:anywhere}
+/* The expanding button must not become the browser's scroll anchor. */
+#archive-details .more{overflow-anchor:none}
 .toolbar{margin:0 0 28px}
 #archive-progress{font-size:14px;font-variant-numeric:tabular-nums;color:var(--soft)}
 .filters{padding:4px;gap:2px;height:auto;max-width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
@@ -410,12 +414,13 @@ dialog::backdrop{background:#080603bf;backdrop-filter:blur(16px)}
 }
 @media(max-width:760px){
  .story>div{gap:18px 10px;grid-template-columns:1fr 1fr}
- .story .photo:first-child{grid-column:span 2;grid-row:auto}
+ .story .photo:first-child{display:block;grid-column:span 2;grid-row:auto}
  .story .crop,.story .photo:first-child .crop{aspect-ratio:1.48;height:auto}
  .toolbar{display:block}#archive-progress{display:block;margin-top:12px}
  #archive-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 10px}
  #archive-grid .crop{aspect-ratio:1.02}
  .label{font-size:13px;margin-top:8px}
+ #archive-grid .label,.story .photo:not(:first-child) .label{min-height:4.35em}
  .crop{border-radius:9px}
  .section-title{font-size:clamp(40px,11vw,70px)}
  #archive-toggle{padding:0 13px;font-size:13px}
