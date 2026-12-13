@@ -294,6 +294,12 @@ def check_reveal(driver, url):
       return a.querySelector('.crop').style.clipPath==='none'&&a.querySelector('.label').style.opacity==='1';
     """
     poll(lambda: driver.js(fully_revealed), seconds=12)
+    total=driver.js("return document.querySelectorAll('#archive-grid .photo').length")
+    assert more_click(driver, 8, total, 3) == 20
+    assert driver.js(fully_revealed), "Show more replayed an existing archive card"
+    driver.click("#archive-collapse")
+    snapshot(driver, 8, total)
+    assert driver.js(fully_revealed), "Collapse reset a previously seen photo"
     driver.js("scrollTo({top:0,behavior:'instant'})")
     time.sleep(0.3)
     for _ in range(3):
@@ -306,7 +312,7 @@ def check_reveal(driver, url):
         driver.click("#archive-toggle")
         assert driver.js(fully_revealed), "Closing and reopening the archive reset reveal progress"
     assert not driver.errors(), "JavaScript or CSP failure during motion test"
-    print("PASS 390px animated: previously seen photo retains reveal through three filter/reopen cycles", flush=True)
+    print("PASS 390px animated: stable pagination/collapse and retained reveal through three filter/reopen cycles", flush=True)
 
 
 def main():
