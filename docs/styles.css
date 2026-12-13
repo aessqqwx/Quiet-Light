@@ -375,6 +375,8 @@ em{font-family:Instrument,"Times New Roman",serif;font-weight:400;font-size:1.13
 #archive-details{padding-top:clamp(24px,4vw,70px)}
 #archive-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:36px 16px}
 #archive-grid .crop{aspect-ratio:1.28}
+/* Резерв под две строки подписи сохраняет высоту уже показанных рядов. */
+#archive-grid .label{min-height:2.9em}
 .toolbar{margin:0 0 28px}
 #archive-progress{font-size:14px;font-variant-numeric:tabular-nums;color:var(--soft)}
 .filters{padding:4px;gap:2px;height:auto;max-width:100%;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
