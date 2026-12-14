@@ -865,3 +865,16 @@ footer{
  #case .dimensions{gap:8px;font-size:11px}
  #case .dimensions b{font-size:15px}
 }
+
+/* The final print hands navigation back to the vertical page. */
+.controls .continue-camera{display:none}
+.controls .next:disabled{display:none}
+.controls .next:disabled + .continue-camera{
+ display:inline-flex;min-height:44px;padding:0 15px;gap:7px;
+ background:var(--fg);color:var(--bg);animation:rise .35s var(--out) backwards
+}
+.continue-camera svg{rotate:90deg}
+@media(max-height:550px){
+ .controls .next:disabled + .continue-camera{width:44px;padding:0}
+ .continue-camera span{display:none}
+}
