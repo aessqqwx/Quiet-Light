@@ -41,6 +41,7 @@ const flight=[
 ];
 export function mountGlass(glass){
  const slab=$('#slab'),container=$('.pieces',glass);
+ let previousTop,previousEntry;
  let width,height,portrait=false,words=[],amount=0,start=0,from=0,goal=0,ready=false,near=-1;
  const parts=flight.map((_,i)=>{
   const plane=document.createElement('div');plane.className='facet';
@@ -99,9 +100,13 @@ export function mountGlass(glass){
   const exit=off?1:clamp((box.bottom-vh*.025)/(vh*.38));
   const px=(pointer.x+1)*innerWidth/2-box.left,py=(pointer.y+1)*vh/2-box.top;
   const over=px>0&&px<width&&py>0&&py<height?pointer.power:0;
+  const lastAmount=amount;
   let f=clamp((now-start)/(goal?.74:.82));
   if(off)amount=goal;
   else amount=from+(goal-from)*(goal?f*f*f:1-(1-f)**3);
+  // Let stationary touch devices rest once the last piece has settled.
+  if(portrait&&!off&&dt&&!over&&amount===lastAmount&&amount===goal&&previousTop===box.top&&previousEntry===entry)return;
+  previousTop=box.top;previousEntry=entry;
   const tiltX=off?0:(.5-py/height)*over*4;
   const tiltY=off?0:(px/width-.5)*over*5;
   parts.forEach((part,i)=>{
@@ -109,14 +114,14 @@ export function mountGlass(glass){
    // No completion flag. Both directions sample the same scroll function.
    const assembled=smooth(.04*i,.86+.032*i,entry)*smooth(0,.94,exit);
    const s=clamp(1-assembled+amount);
-   const hit=!off&&over&&!goal&&near===i&&assembled>.94;
+   const hit=i>0&&!off&&over&&!goal&&near===i&&assembled>.94;
    plane.classList.toggle('away',s>.45);
    if(!i)slab.classList.toggle('away',s>.45);
    for(let j=0;j<3;j++){
     part.v+=((Number(hit)-part.lift)*170-part.v*19)*dt/3;
     part.lift+=part.v*dt/3
    }
-   const hover=off?0:part.lift,drift=off?0:Math.sin(now*(.54+i*.034)+i*2.35);
+   const hover=off?0:part.lift,drift=off||!i||portrait?0:Math.sin(now*(.54+i*.034)+i*2.35);
    const x=fx*innerWidth*s*(portrait?1.38:.97);
    const y=fy*vh*s+amount*vh*.55+drift*(i?3.5:1);
    const z=s*(190+i*41)+hover*(i?48:18);
@@ -125,10 +130,14 @@ export function mountGlass(glass){
    const style='translate3d('+x+'px,'+y+'px,'+z+'px) rotateZ('+(rz*(s+.8*amount)+drift*.22)+'deg) rotateY('+turnY+'deg) rotateX('+turnX+'deg)';
    const opacity=1-smooth(.22,.91,s),blur=s<.003?'none':'blur('+(s*12)+'px)';
    plane.style.transform=style;plane.style.opacity=opacity;plane.style.filter=blur;
-   plane.style.setProperty('--gx',(px-part.x0)+'px');plane.style.setProperty('--gy',(py-part.y0)+'px');
+   if(over){plane.style.setProperty('--gx',(px-part.x0)+'px');plane.style.setProperty('--gy',(py-part.y0)+'px')}
    plane.style.setProperty('--light',off?0:over*.19+.16*hover);
    plane.style.zIndex=hit?2:1;
-   if(!i){slab.style.transform=style;slab.style.opacity=opacity;slab.style.filter=blur}
+   if(!i){
+    // Keep the text, links and touch targets still while the glass catches the pointer.
+    slab.style.transform=s>0?style:'none';
+    slab.style.opacity=opacity;slab.style.filter=blur;
+   }
   });
   const read=off?1:smooth(.29,.963,entry);
   for(const [i,el] of words.entries()){

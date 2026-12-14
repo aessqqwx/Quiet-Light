@@ -5,8 +5,10 @@ export function mount(lightbox,dismissNav){
  const gallery=$('#gallery'),pin=$('.pin'),stage=$('.stage'),strip=$('.ribbon'),bar=$('.track i');
  const detail=$('#case'),panel=$('.panel');
  const follow=$('.follow'),max=photos.length-1,header=$('.bar');
+ const guide=$('.guide'),names=$('.names'),small=matchMedia('(max-width:760px)');
  const state={target:0,opened:-1,over:-1,mouse:{x:0,y:0,inside:false},flat:true,visible:false,dragging:false};
  let scene,suppressClick=false,active=-1,pressed,restore,countFrame,frame;
+ let intended=0,intentUntil=0;
  const tick=[],captions=[],cards=[];
  const clampIndex=n=>clamp(Math.round(n),0,max);
  const mouse=state.mouse;
@@ -14,7 +16,7 @@ export function mount(lightbox,dismissNav){
    const el=document.createElement(tag);el.className=cls;el.textContent=str;parent.append(el);return el
  }
  for(const [i,p] of photos.entries()){
-   const name=node('h3',$('.names'));
+   const name=node('h3',names);
    const mark=node('i',name);mark.style.background=colors[i];
    const text=node('span',name);
    captions.push({name,text});
@@ -34,7 +36,7 @@ export function mount(lightbox,dismissNav){
  }
  function caption(pos){
    const next=clampIndex(pos),s=clamp(pos/max);
-   bar.style.transform=matchMedia('(max-width:760px)').matches?'scaleX('+s+')':'scaleY('+s+')';
+   bar.style.transform=small.matches?'scaleX('+s+')':'scaleY('+s+')';
    if(next===active)return;
    active=next;
    captions.forEach(({name},i)=>{
@@ -53,33 +55,37 @@ export function mount(lightbox,dismissNav){
  function jump(i,instant=false){
    const {top,length}=position();
    const n=clampIndex(i);
+   intended=n;intentUntil=performance.now()+450;
    travelTo(scrollY+top+length*n/max,instant);
    if(instant)update()
  }
+ // A second swipe can arrive before the first caption has caught up.
+ const intent=()=>performance.now()<intentUntil?intended:Math.max(0,active);
  function alignStrip(){
-   if(!state.flat||!strip.clientWidth||touchStrip)return;
+   if(!state.flat||!state.visible||!strip.clientWidth)return;
    const a=cards[0],step=cards[1].offsetLeft-a.offsetLeft;
    strip.scrollLeft=step*state.target
  }
  function update(){
    frame=0;const {p,pinned}=position();
    state.target=p;
-   if(p>.05)$('.guide').hidden=true;
+   if(guide.hidden!==(p>.05))guide.hidden=p>.05;
    if(state.flat){caption(p);alignStrip()}
    if(!pinned)hover(-1);
  }
  function scroll(){
-   if(!frame)frame=requestAnimationFrame(update);
+   if(state.visible&&!frame)frame=requestAnimationFrame(update);
  }
  function fitNames(){
-   for(const {name} of captions){
-     name.style.fontSize='';
-     const avail=$('.names').clientWidth,lines=matchMedia('(max-width:760px) and (min-height:551px)').matches?2:1;
-     const natural=parseFloat(getComputedStyle(name).fontSize);
-     let fs=natural;
-     while(fs>18&&(name.scrollWidth>avail+1||name.offsetHeight>natural*1.1*lines)){
-       fs-=2;name.style.fontSize=fs+'px'
-     }
+   // Read all captions together. One relayout per size step, not per title.
+   for(const {name} of captions)name.style.fontSize='';
+   const avail=names.clientWidth,lines=small.matches&&innerHeight>550?2:1;
+   const natural=parseFloat(getComputedStyle(captions[0].name).fontSize);
+   let pending=captions;
+   for(let size=natural;size>18&&pending.length;size-=2){
+     pending=pending.filter(({name,text})=>name.offsetHeight>natural*1.1*lines||
+       name.scrollWidth>avail+1||text.offsetLeft+text.scrollWidth>avail+1);
+     for(const {name} of pending)name.style.fontSize=Math.max(18,size-2)+'px';
    }
  }
  function mode(){
@@ -133,7 +139,7 @@ export function mount(lightbox,dismissNav){
  $('.next',detail).onclick=()=>nextCase(1);$('.prev',detail).onclick=()=>nextCase(-1);
  $('.slot').onclick=$('.enlarge').onclick=()=>lightbox(photos,state.opened,i=>{if(state.opened>=0)open(i)});
  detail.onclick=e=>{if(e.target===detail||e.target.closest('.close'))close()};
- $('.next',$('.controls')).onclick=()=>jump(active+1);$('.prev',$('.controls')).onclick=()=>jump(active-1);
+ $('.next',$('.controls')).onclick=()=>jump(intent()+1);$('.prev',$('.controls')).onclick=()=>jump(intent()-1);
  document.addEventListener('language',()=>{translate();fitNames()});
  document.addEventListener('navigate',()=>{close(true)});
  document.addEventListener('keydown',e=>{
@@ -150,12 +156,30 @@ export function mount(lightbox,dismissNav){
    const interactive=e.target.closest('a,button');
    if(step||['Home','End'].includes(e.key)){
      if(interactive&&!pin.contains(e.target))return;
-     if((e.key==='PageDown'&&active===max)||(e.key==='PageUp'&&!active))return;
-     e.preventDefault();jump(step?active+step:e.key==='Home'?0:max)
+     // Keep the entire page reachable with vertical navigation keys.
+     if((active===max&&['ArrowDown','PageDown','End'].includes(e.key))||
+        (!active&&['ArrowUp','PageUp','Home'].includes(e.key)))return;
+     e.preventDefault();jump(step?intent()+step:e.key==='Home'?0:max)
    }else if(!interactive&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(active)}
  });
- // Native wheel motion continues across the gallery boundary. Only explicit
- // navigation (arrows, ticks or a horizontal swipe) targets a particular print.
+ // One horizontal trackpad gesture advances one print. Let inertia tail
+ // off without cycling through more prints. Vertical input remains native.
+ let lastWheel=0,wheelDistance=0,advanced=false;
+ pin.addEventListener('wheel',e=>{
+   if(e.ctrlKey||e.metaKey||!e.cancelable)return;
+   const dx=e.shiftKey&&!e.deltaX?e.deltaY:e.deltaX;
+   if(!dx||(!e.shiftKey&&Math.abs(dx)<1.3*Math.abs(e.deltaY))){intentUntil=0;return}
+   if(!position().pinned)return;
+   e.preventDefault();
+   const now=performance.now();
+   if(now-lastWheel>160||dx*wheelDistance<0){wheelDistance=0;advanced=false}
+   lastWheel=now;
+   wheelDistance+=dx*(e.deltaMode===1?16:e.deltaMode===2?innerWidth:1);
+   if(advanced||Math.abs(wheelDistance)<26)return;
+   advanced=true;
+   if(state.opened>=0)nextCase(Math.sign(dx));
+   else jump(intent()+Math.sign(dx));
+ },{passive:false});
  function hover(i){
    if(state.over===i)return;
    state.over=i;stage.classList.toggle('hover',i>=0);
@@ -176,28 +200,44 @@ export function mount(lightbox,dismissNav){
    if(state.over<0){fx=e.clientX;fy=e.clientY}
  }
  stage.addEventListener('pointerdown',e=>{
-   if(e.button!==0)return;
-   suppressClick=false;point(e);pressed={startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,i:active};state.dragging=false;
-   if(!state.flat||e.pointerType==='mouse')e.target.setPointerCapture(e.pointerId)
+   if(e.button!==0||!e.isPrimary)return;
+   const {top,length,p,pinned}=position();
+   suppressClick=false;point(e);
+   pressed={startX:e.clientX,startY:e.clientY,y:e.clientY,i:intent(),p,pinned,
+     top:scrollY+top,step:length/max,span:Math.min(stage.clientWidth*.68,315)};
+   state.dragging=false;
+   e.target.setPointerCapture(e.pointerId)
  });
  stage.addEventListener('pointermove',e=>{
+   if(!e.isPrimary)return;
    point(e);
    if(!pressed)return;
-   if(Math.hypot(e.clientX-pressed.startX,e.clientY-pressed.startY)>5)state.dragging=true;
-   if(!state.dragging)return;
-   suppressClick=true;stage.classList.add('dragging');hover(-1);
-   if(e.pointerType==='mouse'){
-     const dy=e.clientY-pressed.y,dx=e.clientX-pressed.x;
-     travelTo(scrollY-(dy*2.2+dx*1.4),true);pressed.x=e.clientX;pressed.y=e.clientY;
-
+   const dx=e.clientX-pressed.startX,dy=e.clientY-pressed.startY;
+   if(!state.dragging){
+     if(Math.hypot(dx,dy)<8)return;
+     pressed.horizontal=Math.abs(dx)>Math.abs(dy)*1.3;
+     state.dragging=true;suppressClick=true;stage.classList.add('dragging');hover(-1);
+   }
+   if(pressed.horizontal&&pressed.pinned){
+     // Keep the side drag on the same runway as natural page scroll.
+     // Clamping here prevents a swipe at an end from pulling in the next scene.
+     const pos=clamp(pressed.p-dx/pressed.span,0,max);
+     travelTo(pressed.top+pos*pressed.step,true)
+   }else if(!pressed.horizontal&&e.pointerType==='mouse'){
+     travelTo(scrollY-(e.clientY-pressed.y)*2.2,true);pressed.y=e.clientY;
    }
  });
  function release(e){
-   if(!pressed)return;
+   if(!pressed||!e.isPrimary)return;
    const down=pressed;pressed=null;
-   if(e.type==='pointerup'&&state.dragging&&!state.flat&&e.pointerType!=='mouse'&&Math.abs(e.clientX-down.startX)>30){
-     jump(down.i-Math.sign(e.clientX-down.startX))
-   }
+   const dx=e.clientX-down.startX,dy=e.clientY-down.startY;
+   if(e.type==='pointerup'&&Math.abs(dx)>30&&Math.abs(dx)>1.3*Math.abs(dy)){
+     suppressClick=true;
+     const to=down.i-Math.sign(dx);
+     // Keep a long mouse drag's progress, with at least one print per swipe.
+     const pos=clampIndex(position().p);
+     jump(e.pointerType==='mouse'?(dx<0?Math.max(to,pos):Math.min(to,pos)):to)
+   }else if(down.horizontal&&down.pinned)jump(down.i);
    stage.classList.remove('dragging');state.dragging=false;scroll()
  }
  for(const name of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(name,release);
@@ -209,20 +249,20 @@ export function mount(lightbox,dismissNav){
    if(hit>=0)open(hit)
  });
  stage.onpointerleave=()=>{mouse.inside=false;mouse.x=mouse.y=0;hover(-1)};
- let touchStrip=false,stripTimer;
- let stripMoving=false;
- strip.addEventListener('touchstart',()=>{touchStrip=true;stripMoving=false},{passive:true});
- for(const type of ['touchend','touchcancel'])strip.addEventListener(type,()=>{
-   if(!stripMoving)touchStrip=false
+ let swipe;
+ detail.addEventListener('touchstart',e=>{
+   swipe=e.touches.length===1&&!e.target.closest('.case-actions,.close')?e.touches[0]:null;
  },{passive:true});
- strip.addEventListener('scroll',()=>{
-   if(!touchStrip||!state.flat)return;
-   stripMoving=true;clearTimeout(stripTimer);stripTimer=setTimeout(()=>{
-    touchStrip=false;jump(strip.scrollLeft/(cards[1].offsetLeft-cards[0].offsetLeft),true)
-   },115)
+ detail.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+ detail.addEventListener('touchend',e=>{
+   if(!swipe||state.opened<0)return;
+   const dx=e.changedTouches[0].clientX-swipe.clientX,dy=e.changedTouches[0].clientY-swipe.clientY;
+   swipe=null;
+   if(Math.abs(dx)>42&&Math.abs(dx)>1.5*Math.abs(dy))nextCase(-Math.sign(dx));
  },{passive:true});
  reduced.addEventListener('change',mode);addEventListener('scroll',scroll,{passive:true});
  new ResizeObserver(()=>{fitNames();update();scene?.measure()}).observe(pin);
+ document.fonts.ready.then(fitNames);
  inView(pin,visible=>{
    state.visible=visible;
    if(visible){if(state.flat)fillStrip();update()}

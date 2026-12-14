@@ -1,5 +1,6 @@
-import {$,$$,file,focus,pad,reduced,shots,smooth,t} from './ui.js';
+import {$,$$,file,focus,inView,pad,reduced,shots,smooth,t} from './ui.js';
 import {bindVeil,travelTo} from './motion.js';
+import {bindPrintGestures} from './series.js';
 
 // A short sequence for the scroll. The arrows and drag can reach every image
 // without asking readers to scroll through 51 screenfuls before the journal.
@@ -23,6 +24,8 @@ export function mountArchiveMotion(lightbox){
   </div>`;
  archive.classList.add('folio');
  heading.before(sheet);sheet.prepend(heading);
+ // The filtered count takes the place of the collection total in the heading.
+ $('sup',heading).after($('#archive-progress'));
  bindVeil(archive);
  const arc=$('.archive-arc'),plane=$('.arc-plane'),bar=$('.arc-bar'),title=$('.arc-title'),number=$('.arc-index b');
  const cards=photos.map(({id,w,h},index)=>{
@@ -33,7 +36,9 @@ export function mountArchiveMotion(lightbox){
   card.append(image);plane.append(card);
   return {id,card,image,ratio:w/h,width:0};
  });
- let active=-1,perspective,trigger,nudge,goal,cover,caption,drag,suppressClick=false;
+ let active=-1,perspective,trigger,nudge,goal,cover,caption,settling=false;
+ let near=location.hash==='#archive',visible=new Set(),compact=false;
+ const saveData=navigator.connection?.saveData;
  const scroll={position:0},hand={offset:0};
  const position=()=>scroll.position+hand.offset;
  const ease=getComputedStyle(archive).getPropertyValue('--out').trim();
@@ -56,28 +61,36 @@ export function mountArchiveMotion(lightbox){
   bar.style.setProperty('--fraction',(index+1)/photos.length);
   caption?.cancel();
   if(previous&&!reduced.matches)caption=title.animate([
-   {opacity:.2,transform:'translateY(12px)',filter:'blur(5px)'},
+   {opacity:.45,transform:'translateY(-8px)',filter:'blur(6px)'},
    {opacity:1,transform:'none',filter:'none'}
-  ],{duration:420,easing:ease});
+  ],{duration:340,easing:ease});
  }
 
  function draw(){
-  if(!cover||!perspective)return;
+  if(!cover||!perspective||settling)return;
   const pos=position(),base=Math.floor(pos),fraction=pos-base;
   select(wrap(Math.round(pos)));
   // Linger in the focal plane, with continuous travel between exposures.
   const phase=.34*fraction+.66*smooth(.12,.88,fraction);
-  const views=[];
-  for(let n=-4;n<photos.length-4;n++){
-   const {card,image,id,width,ratio}=cards[wrap(base+n)];
+  const views=[],nextVisible=new Set();
+  // Only the two nearest pairs are within reach on a portrait screen.
+  const reach=compact?2:4;
+  for(let n=1-reach;n<=reach;n++){
+   const {card,image,id,width,ratio,height}=cards[wrap(base+n)];
    const distance=phase-n,depth=Math.abs(distance);
-   if(depth>=3.9){
-    if(!card.hidden)card.hidden=true;
-    continue;
-   }
+   if(depth>=reach-.1)continue;
+   nextVisible.add(card);
    if(card.hidden)card.hidden=false;
-   if(!image.src)image.src=file(id,'sm');
-   if(depth<1.2&&!image.srcset&&width*devicePixelRatio>880*Math.min(1,ratio))image.srcset=file(id)+' 1x';
+   if(near){
+    if(!image.src){
+     image.fetchPriority=depth<.5?'high':'low';
+     image.loading='eager';
+     image.src=file(id,'sm');
+    }
+    // Keep out-of-focus prints on previews, including on high-DPI phones.
+    const needed=Math.max(width,height*ratio)*Math.min(devicePixelRatio,2);
+    if(!saveData&&depth<.45&&!image.srcset&&needed>960*Math.min(1,ratio))image.srcset=file(id)+' 1x';
+   }
    const edge=smooth(0,1.42,depth),far=Math.max(0,depth-1);
    const scale=1-.12*edge,setback=.39*edge+.23*far;
    const angle=Math.sign(distance)*(33*edge+5*far);
@@ -86,6 +99,8 @@ export function mountArchiveMotion(lightbox){
    const skew=radius*Math.sin(angle*Math.PI/180)/perspective;
    views[n+4]={card,depth,edge,scale,setback,angle,half,skew};
   }
+  for(const card of visible)if(!nextVisible.has(card))card.hidden=true;
+  visible=nextVisible;
 
   // Rotating a print shifts both of its projected edges. Space those
   // edges rather than the unrotated boxes to keep portrait prints touching.
@@ -102,9 +117,9 @@ export function mountArchiveMotion(lightbox){
    }
   }
   views.forEach(({card,depth,edge,scale,setback,angle,x})=>{
-   const blur=10*smooth(.25,1.48,depth)+3*Math.max(0,depth-1);
+   const blur=(compact?7:10)*smooth(.25,1.48,depth)+3*Math.max(0,depth-1);
    card.style.zIndex=String(1000-Math.round(200*depth));
-   card.style.opacity=(1-.22*edge)*(1-smooth(2.4,3.9,depth));
+   card.style.opacity=(1-.18*edge)*(1-smooth(compact?1.38:2.4,reach-.1,depth));
    card.style.filter=blur<.03?'none':'blur('+blur.toFixed(2)+'px)';
    card.style.transform='translate(-50%,-50%) translate3d('+(x*(1+setback))+'px,0,'+
     (-setback*perspective)+'px) rotateY('+angle+'deg) scale('+scale+')';
@@ -113,19 +128,40 @@ export function mountArchiveMotion(lightbox){
  function measure(){
   const width=arc.clientWidth,height=arc.clientHeight;
   if(!width||!height)return;
+  compact=width<innerHeight&&width<=900;
   perspective=Math.max(width*1.14,800);
   plane.style.perspective=perspective+'px';
-  const span=width*(width<=760?.79:.58);
+  const span=width*(compact?.82:.58);
   for(const item of cards){
-   item.width=Math.min(span,height*item.ratio);
+   // Keep the whole print on wide displays. A taller crop in portrait mode
+   // leaves space for both neighbours and opens to the full photo on tap.
+   const ratio=compact?Math.min(item.ratio,Math.max(1.02,span/(height*.76))):item.ratio;
+   item.width=Math.min(span,height*ratio);
+   item.height=item.width/ratio;
    item.card.style.width=item.width+'px';
-   item.card.style.height=item.width/item.ratio+'px';
+   item.card.style.height=item.height+'px';
   }
   draw();
  }
  new ResizeObserver(measure).observe(arc);
+ // Have the first prints decoded when the archive enters, without competing
+ // with the initial gallery and camera downloads.
+ inView(archive,within=>{near=within;if(near)draw()},Math.ceil(innerHeight*1.6)+'px 0px');
 
+ // A hand gesture can take over while the scroll scrub is still catching up.
+ // Finish the scrub and transfer its remaining distance to the hand offset,
+ // keeping the exact print and position that were under the finger.
+ function takeOver(){
+  const tween=trigger?.scrollTrigger?.getTween();
+  if(!tween?.isActive())return;
+  const pos=position();
+  settling=true;
+  tween.progress(1);
+  settling=false;
+  hand.offset=pos-scroll.position;
+ }
  function go(index){
+  takeOver();
   nudge?.kill();
   goal=index;
   const offset=index-scroll.position;
@@ -136,38 +172,32 @@ export function mountArchiveMotion(lightbox){
  $('.arc-prev').onclick=()=>step(-1);
  $('.arc-next').onclick=()=>step(1);
  sheet.addEventListener('keydown',event=>{
-  if(!cover||event.target.closest('#archive-toggle'))return;
+  if(!cover||event.ctrlKey||event.altKey||event.metaKey||event.target.closest('#archive-toggle'))return;
   if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
   event.preventDefault();
   step(event.key==='ArrowRight'?1:-1);
  });
- arc.addEventListener('pointerdown',event=>{
-  if(!event.isPrimary||event.button!==0)return;
-  suppressClick=false;
-  drag={x:event.clientX,y:event.clientY,id:event.pointerId,offset:hand.offset};
- });
- arc.addEventListener('pointermove',event=>{
-  if(event.pointerId!==drag?.id)return;
-  const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-  if(!suppressClick){
-   if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
-   if(Math.abs(dy)>Math.abs(dx)){drag=null;return}
+ let baseOffset,baseIndex,dragSpan;
+ bindPrintGestures(arc,step,{
+  begin(){
+   takeOver();
    nudge?.kill();nudge=null;
-   arc.setPointerCapture(event.pointerId);arc.classList.add('dragging');
-   suppressClick=true;
+   baseOffset=hand.offset;
+   baseIndex=Math.round(position());
+   dragSpan=Math.min(460,arc.clientWidth*.55);
+  },
+  move(dx){
+   hand.offset=baseOffset+dx/dragSpan;
+   draw();
+  },
+  end(direction){
+   const target=Math.round(position());
+   go(target===baseIndex?target+direction:target);
   }
-  hand.offset=drag.offset+dx/Math.min(460,arc.clientWidth*.55);
-  draw();
  });
- function release(event){
-  if(event.pointerId!==drag?.id)return;
-  drag=null;arc.classList.remove('dragging');
-  if(suppressClick)go(Math.round(position()));
- }
- for(const type of ['pointerup','pointercancel','lostpointercapture'])arc.addEventListener(type,release);
  arc.addEventListener('click',event=>{
   const card=event.target.closest('.arc-photo');
-  if(!card||(event.detail&&suppressClick))return;
+  if(!card)return;
   const index=Number(card.dataset.index);
   if(index!==active){
    const delta=wrap(index-active);
@@ -177,6 +207,7 @@ export function mountArchiveMotion(lightbox){
   // Keep the frame under the viewer in sync, so dismissal flies into
   // the correct print even after swiping to another photo.
   function center(i){
+   takeOver();
    nudge?.kill();nudge=null;
    hand.offset=i-scroll.position;
    draw();

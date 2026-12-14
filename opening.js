@@ -12,8 +12,11 @@ $$('.low').forEach(el=>el.onclick=()=>{
 });
 slow.addEventListener('change',changeMode);changeMode();
 
+let coverHeight=cover.clientHeight;
 function position(){
- const p=state.progress=clamp(scrollY/Math.max(1,cover.clientHeight));
+ const p=clamp(scrollY/Math.max(1,coverHeight));
+ if(p===1&&state.progress===1)return;
+ state.progress=p;
  const exit=reduced.matches?0:smooth(.015,.57,p);
  copy.style.transform='translate3d(0,'+(-Math.min(innerHeight*.25,200)*exit)+'px,0)';
  copy.style.opacity=1-exit;copy.inert=exit>.92;edge.style.opacity=1-exit;edge.inert=exit>.92;
@@ -21,7 +24,9 @@ function position(){
  garden.style.visibility=p>=.85?'hidden':'visible';
  if(p>.85)state.burst=false
 }
-position();addEventListener('scroll',position,{passive:true});addEventListener('resize',position);
+function resizeCover(){coverHeight=cover.clientHeight;position()}
+position();addEventListener('scroll',position,{passive:true});addEventListener('resize',resizeCover);
+new ResizeObserver(resizeCover).observe(cover);
 let loading=false;
 function prepare(){
  position();

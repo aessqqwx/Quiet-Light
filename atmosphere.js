@@ -1,4 +1,5 @@
 import {$,clamp,smooth,reduced,loop} from './ui.js';
+const touch=matchMedia('(pointer:coarse)').matches;
 
 // Sample the cover in camera space. Each lit sample has its own depth,
 // direction and radius, so the points can leave the background entirely.
@@ -94,7 +95,7 @@ function layer(canvas,index){
  const c=canvas.getContext('2d',{alpha:true});
  const min=[8,14,22][index],blur=[17,4.6,9][index],opacity=[.42,.51,.50][index];
  const atlas=tones.map(pair=>sprite(...pair,blur));
- let petals=[],w,h,motes=[];
+ let petals=[],w=1,h=1,motes=[];
  function seed(fresh){
   const z=rnd();
   return {x:rnd()*(w+32)-16,y:fresh?-40-rnd()*100:rnd()*h,
@@ -103,13 +104,22 @@ function layer(canvas,index){
     image:atlas[Math.floor(rnd()*(index?5:3))],alpha:(.65+.35*z)*opacity}
  }
  function resize(){
+  const sx=innerWidth/w,sy=innerHeight/h;
   w=innerWidth;h=innerHeight;
-  const ratio=Math.min([.6,1.3,.75][index],devicePixelRatio,Math.sqrt(1400000/(w*h)));
+  const ratio=Math.min((touch?[.5,1,.65]:[.6,1.3,.75])[index],devicePixelRatio,Math.sqrt(1400000/(w*h)));
   canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
   c.setTransform(ratio,0,0,ratio,0,0);
   const n=Math.round(clamp(w*h/58000,9,24));
-  petals=Array.from({length:[n,Math.round(n*.72),w<900?4:6][index]},()=>seed(false));
-  if(!index)motes=Array.from({length:n*5},()=>[rnd()*w,rnd()*h,rnd(),rnd()*6.28])
+  // Keep the existing field through rotation and browser bar changes.
+  const count=[n,Math.round(n*.72),w<900?4:6][index];
+  petals.length=Math.min(count,petals.length);
+  for(const petal of petals){petal.x*=sx;petal.y*=sy}
+  while(petals.length<count)petals.push(seed(false));
+  if(!index){
+   motes.length=Math.min(n*5,motes.length);
+   for(const mote of motes){mote[0]*=sx;mote[1]*=sy}
+   while(motes.length<n*5)motes.push([rnd()*w,rnd()*h,rnd(),rnd()*6.28])
+  }
  }
  resize();
  addEventListener('resize',()=>{if(w!==innerWidth||Math.abs(h-innerHeight)>110)resize()});
@@ -146,26 +156,33 @@ function layer(canvas,index){
 export function gardenScene(el,state){
  const sky=$('#blossoms'),arbor=$('#arbor'),planes=Array.from(document.querySelectorAll('.air'),layer);
  const group=$('.flora'),pointer=state.pointer;
- let gpu,time=0,burst=0,scroll=scrollY;
+ let gpu,time=0,burst=0,scroll=scrollY,elapsed=0,previous=-1;
  function resize(){
-  const r=Math.min(1.25,Math.sqrt(1350000/(innerWidth*innerHeight)));
+  const r=Math.min(1.25,Math.sqrt((touch?560000:1350000)/(innerWidth*innerHeight)));
   sky.width=innerWidth*r;sky.height=innerHeight*r
  }
  function clear(){
   if(!reduced.matches)return;
   sky.hidden=true;group.style.opacity='';group.style.transform='';
-  el.style.removeProperty('--px');el.style.removeProperty('--py');burst=0
+  el.style.removeProperty('--px');el.style.removeProperty('--py');burst=0;previous=-1
  }
  reduced.addEventListener('change',clear);
- addEventListener('resize',resize);
+ addEventListener('resize',()=>{previous=-1;if(gpu)resize()});
  loop(null,(dt)=>{
   time+=dt;
-  const delta=clamp(scrollY-scroll,-65,65);scroll=scrollY;
   const goal=Number(state.burst&&state.progress<.5);
+  // Keep the scroll-bound cover at display rate, but avoid compositing three
+  // full-screen particle layers at 90–120 Hz during an idle mobile orbit.
+  elapsed+=dt;
+  if(touch&&!goal&&!burst&&state.progress===previous&&elapsed<1/30-.001)return;
+  dt=elapsed;elapsed=0;
+  const delta=clamp(scrollY-scroll,-65,65);scroll=scrollY;
+  const wasBurst=burst;
   burst+=(goal-burst)*Math.min(1,dt*(goal>burst?2.5:3));
   if(burst<.001)burst=0;
-  if(state.progress<.88){
-   if(goal&&gpu===undefined&&arbor.naturalWidth){
+  if(state.progress<.88&&(!touch||burst||wasBurst||previous!==state.progress||pointer.power)){
+   // A quick tap should start navigation without compiling a new shader.
+   if(goal&&(!touch||burst>.25)&&gpu===undefined&&arbor.naturalWidth){
     try{resize();gpu=canopy(sky,arbor,state)}catch{gpu=null}
    }
    const b=smooth(0,1,burst);
@@ -175,6 +192,7 @@ export function gardenScene(el,state){
    group.style.transform='translate3d(0,'+(-state.progress*innerHeight*.14)+'px,0) scale('+(1+.15*b+.2*state.progress)+')';
    el.style.setProperty('--px',pointer.x);el.style.setProperty('--py',pointer.y);
   }
+  previous=state.progress;
   for(const draw of planes)draw(dt,time,pointer,burst,delta)
  })
 }

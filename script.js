@@ -32,7 +32,7 @@ function language(){
  $$('[data-aria-ru]').forEach(el=>el.setAttribute('aria-label',t(el.dataset.ariaRu,el.dataset.ariaEn)));
  $$('[data-alt-ru]').forEach(el=>el.alt=t(el.dataset.altRu,el.dataset.altEn));
  $$('.lang').forEach(el=>el.textContent=root.lang.toUpperCase());
- document.title='Quiet Light — '+t('визуальный дневник','A visual diary');
+ document.title='Quiet Light — '+t('фотодневник','A shared photo journal');
  document.dispatchEvent(new Event('language'))
 }
 $$('.lang').forEach(el=>el.onclick=()=>{root.lang=t('en','ru');save('lang',root.lang);language()});
@@ -40,7 +40,7 @@ $$('.theme').forEach(el=>el.onclick=()=>{
  root.dataset.theme=root.dataset.theme==='dark'?'light':'dark';save('theme',root.dataset.theme);
  document.dispatchEvent(new Event('theme'));trackHeader()
 });
-const sectionLinks=$$('.menu a'),footer=$('#footer'),camera=$('#camera');
+const sectionLinks=$$('.menu a,#mobile-nav a'),footer=$('#footer'),camera=$('#camera');
 let lastColor;
 function trackHeader(){
  const threshold=header.offsetHeight*.6,bounds=camera.getBoundingClientRect();

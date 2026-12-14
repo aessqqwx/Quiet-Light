@@ -19,11 +19,11 @@
  inset:-30%;background:radial-gradient(closest-side at 50% 49%,#ffa51d5e,#de831528 41%,#c677120d 71%,transparent);
 }
 .lamp-pivot::after{
- background:radial-gradient(circle at 50% 48.5%,#fff5b47a 1%,#ffb82d70 4%,#f479122f 13%,#ec741606 29%,transparent 42%);
- mix-blend-mode:screen;opacity:var(--fire,.87);
+ inset:24.5% 26% 27.5%;
+ background:radial-gradient(closest-side,#fff5b4cb 2%,#ffb82d99 12%,#f479123e 40%,#ec741606 83%,transparent);
+ mix-blend-mode:screen;opacity:var(--fire,.68);
 }
- .lamp-pivot{position:absolute;inset:0;transform-origin:50% 65%}
-.lamp-pivot img{filter:brightness(calc(.82 + var(--fire,1)*.19))}
+.lamp-pivot{position:absolute;inset:0;transform-origin:50% 65%}
 .isle-far{width:min(14vw,22svh);right:10%;top:14%;rotate:13deg;filter:blur(1.6px) brightness(.77)}
 .isle-near{width:min(16vw,26svh);left:15%;bottom:16%;rotate:-18deg;filter:blur(2px) brightness(.74);z-index:3}
 .frond{width:min(66vw,96svh);left:-14%;bottom:-27%;filter:blur(6px) brightness(.61);z-index:5;transform-origin:20% 75%}
@@ -34,12 +34,17 @@
  right:5.2%;top:52%;text-align:right;font-size:1.22em;line-height:.89;z-index:4;
  padding:0 .09em .2em .08em;filter:drop-shadow(0 3px 20px #08050199);
 }
+#join.island-ready #join-title span+span{animation:none;background:none;color:var(--accent)}
 .island-ready .invite{position:absolute;bottom:max(5.5%,env(safe-area-inset-bottom));left:50%;translate:-50% 0;z-index:6}
 #join.island-ready .pill{margin:0}
 [data-theme=light] .lamp-pivot::after{mix-blend-mode:normal;opacity:calc(var(--fire,1)*.68)}
 [data-theme=light] #join.island-ready #join-title span+span{background:none;color:#743804;filter:drop-shadow(0 2px 4px #fff1d2);text-shadow:0 0 10px #fff3ddac}
 @media(min-aspect-ratio:11/10){
  [data-theme=light] #join.island-ready #join-title span+span{top:46%;right:4%;font-size:1.13em;max-width:5.7em}
+ html:lang(en) #join.island-ready #join-title span+span{max-width:4.9em}
+}
+@media(min-aspect-ratio:11/10) and (max-aspect-ratio:3/2){
+ #join.island-ready #join-title{font-size:6.15vw}
 }
 @media(max-aspect-ratio:11/10){
  #join.island-ready{--size:min(104vw,61svh)}
@@ -50,6 +55,12 @@
  .isle-far{width:24vw;right:4%;top:24%}
  .isle-near{width:24vw;left:4%;bottom:22%}
  .frond{width:110vw;left:-32%;bottom:-11%}
+}
+@media(min-aspect-ratio:11/20) and (max-aspect-ratio:11/10){
+ #join.island-ready{--size:min(100vw,55svh)}
+ .lantern{top:calc(47% - var(--size)*.5)}
+ #join.island-ready #join-title{font-size:min(10.4vw,6.35svh)}
+ .island-ready #join-title span:first-child{top:max(12%,var(--head) + 2px)}
 }
 @media(min-aspect-ratio:11/10) and (max-height:550px){
  #join.island-ready{height:100svh;min-height:320px;--size:83svh}
