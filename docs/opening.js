@@ -1,4 +1,4 @@
-import {$,$$,root,clamp,smooth,reduced,slow,lite,save} from './ui.js';
+import {$,$$,root,clamp,smooth,reduced,slow,lite,save,selection,previewImage} from './ui.js';
 import {pointer} from './motion.js';
 const garden=$('.scenery'),cover=$('.cover'),copy=$('.hero-copy'),edge=$('.edge');
 const state={pointer,progress:0,burst:false};
@@ -27,9 +27,9 @@ function prepare(){
  position();
  if(loading||reduced.matches)return;
  loading=true;
- import('./atmosphere.js').then(m=>m.gardenScene(garden,state)).catch(()=>{loading=false})
+ return import('./atmosphere.js').then(m=>m.gardenScene(garden,state)).catch(()=>{loading=false})
 }
-prepare();reduced.addEventListener('change',prepare);
+const coverReady=prepare();reduced.addEventListener('change',prepare);
 // Sound is generated locally. No network request or playback before a gesture.
 let ctx,volume,filter;
 function startSound(){
@@ -60,11 +60,40 @@ go.onpointerenter=e=>{if(e.pointerType==='mouse')scatter(true)};
 go.onpointerleave=go.onpointercancel=go.onblur=()=>scatter(false);
 go.onpointerdown=()=>scatter(true);go.onpointerup=e=>{if(e.pointerType!=='mouse')scatter(false)};
 
-// Decode only the cover and its type before starting the stagger.
-const start=performance.now(),core=$('.load-core');
-let complete=0;
-function advance(){complete++;const pct=complete*25;$('output',core).textContent=pct+'%';$('i',core).style.transform='scaleX('+pct/100+')'}
-const gate=()=>new Promise(resolve=>setTimeout(resolve,reduced.matches||location.hash?0:Math.max(0,830-performance.now()+start)));
-Promise.all([document.fonts.load('425 100px Inter'),document.fonts.load('italic 110px Instrument'),$('#arbor').decode(),gate()].map(job=>job.then(advance,advance))).then(()=>{
- setTimeout(()=>{root.classList.remove('starting');root.classList.add('ready');$('#preloader').inert=true},reduced.matches?0:145)
-});
+// Count completed work, with no minimum duration. Wait for the selected route,
+// and leave the rest of the film to its own prefetch and bounded decoder.
+export async function openWhenReady({cameraReady,galleryReady}){
+ const screen=$('#preloader'),core=$('.load-core',screen);
+ const jobs=[document.fonts.load('425 100px Inter'),document.fonts.load('italic 110px Instrument'),
+  document.fonts.load('italic 500 76px Cormorant'),$('#arbor').decode(),galleryReady];
+ if(coverReady)jobs.push(coverReady);
+ if(cameraReady)jobs.push(cameraReady);
+ const hash=location.hash;
+ if(['','#main','#top','#gallery','#selected-title'].includes(hash)){
+  const count=hash==='#gallery'||hash==='#selected-title'?selection.length:4;
+  for(const p of selection.slice(0,count))jobs.push(previewImage(p).decode());
+  if(!reduced.matches)jobs.push(import('./vortex.js'));
+ }else{
+  const area=hash.startsWith('#archive')?'#archive':hash==='#featured'?'#featured':hash==='#join'?'#join':'';
+  if(area)for(const img of $$('img',$(area)).filter(el=>el.getAttribute('src')).slice(0,4)){
+   img.loading='eager';
+   jobs.push(img.decode());
+  }
+ }
+ if(!root.classList.contains('starting'))return;
+ clearTimeout(window.openingFallback);
+ let completed=0,timeout;
+ function advance(){
+  const percent=Math.round(100*++completed/jobs.length);
+  $('output',core).textContent=percent+'%';
+  core.style.setProperty('--loaded',percent);
+ }
+ const ready=Promise.all(jobs.map(job=>job.then(advance,advance)));
+ const deadline=new Promise(resolve=>{timeout=setTimeout(resolve,12000)});
+ await Promise.race([ready,deadline]);
+ clearTimeout(timeout);
+ root.classList.remove('starting');
+ root.classList.add('ready');
+ screen.inert=true;
+ document.dispatchEvent(new Event('site-ready'));
+}

@@ -10,7 +10,11 @@ export const file=(id,small='')=>'assets/photos/'+id+(small?'-'+small:'')+'.webp
 export const slow=matchMedia('(prefers-reduced-motion: reduce)');
 export const lite=()=>root.classList.contains('lite');
 export const reduced=new EventTarget();
-Object.defineProperty(reduced,'matches',{get:()=>lite()||slow.matches});
+// Avoid polling MediaQueryList.matches on every animation frame. A synchronous
+// read can consume a pending change before Chromium notifies the scene listeners.
+let systemReduced=slow.matches;
+slow.addEventListener('change',event=>{systemReduced=event.matches});
+Object.defineProperty(reduced,'matches',{get:()=>lite()||systemReduced});
 export const motion=()=>reduced.matches?'instant':'smooth';
 export const shots=$$('#archive-grid .photo').map(a=>{
  const {w,h,photo:id,topic}=a.dataset, name=$('[data-ru]',a).dataset,alt=$('img',a).dataset;
@@ -29,8 +33,8 @@ export function trap(e,parent){
  if(i===-1||i===(e.shiftKey?0:items.length-1)){e.preventDefault();focus(items[e.shiftKey?items.length-1:0])}
 }
 export function lockScroll(e){
- if(e.ctrlKey||e.touches?.length>1||e.target.closest('.panel,#index>div'))return;
- if(document.body.classList.contains('case-open')||document.body.classList.contains('listing'))e.preventDefault();
+ if(e.ctrlKey||e.touches?.length>1||e.target.closest('.panel'))return;
+ if(document.body.classList.contains('case-open'))e.preventDefault();
 }
 export function inView(el,callback,margin='0px'){
  const obs=new IntersectionObserver(([entry])=>callback(entry.isIntersecting),{rootMargin:margin});
@@ -66,4 +70,19 @@ export function loop(el,paint,enabled=()=>true){
  }
  if(el)inView(el,v=>{visible=v;sync()},'80px 0px');
  reduced.addEventListener('change',sync);sync();return sync
+}
+
+// Let the loading screen and the WebGL/CSS gallery share the actual decoded
+// previews, including when a deep link brings the gallery onscreen at startup.
+const previews=new WeakMap();
+export function previewImage(photo){
+ if(!previews.has(photo)){
+  const image=new Image();
+  image.decoding='async';image.draggable=false;
+  image.src=file(photo.id,'sm');
+  previews.set(photo,image);
+ }
+ const image=previews.get(photo);
+ image.alt=photo.alt;
+ return image;
 }

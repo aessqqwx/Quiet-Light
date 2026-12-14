@@ -6,9 +6,21 @@ on:
       - 'styles.css'
       - 'script.js'
       - 'motion.js'
+      - 'carousel.js'
+      - 'vortex.js'
+      - 'camera.js'
+      - 'camera-parts.js'
+      - 'camera.css'
+      - 'series.js'
+      - 'series.css'
+      - 'island.js'
+      - 'island.css'
+      - 'archive-motion.js'
+      - 'archive-motion.css'
       - 'ui.js'
       - 'assets/**'
       - 'tools/test_archive.py'
+      - 'tools/pack_camera.py'
       - 'tools/sync_pages.py'
       - '.github/workflows/archive-qa.yml'
   workflow_dispatch:
@@ -29,5 +41,12 @@ jobs:
           python3 tools/sync_pages.py --check
           node --check script.js
           node --check motion.js
-      - name: Test archive in headless Chrome
+          node --check carousel.js
+          node --check vortex.js
+          node --check camera.js
+          node --check camera-parts.js
+          node --check archive-motion.js
+          node --check series.js
+          node --check island.js
+      - name: Test gallery, camera and archive in headless Chrome
         run: python3 tools/test_archive.py

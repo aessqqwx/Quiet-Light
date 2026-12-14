@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {$,selection as photos,colors,clamp,smooth,root,loop,file,reduced} from './ui.js';
+import {passage} from './motion.js';
+import {$,selection as photos,colors,clamp,smooth,root,loop,file,previewImage} from './ui.js';
 
 const vertex=`
  varying vec2 vUV;
@@ -21,7 +22,7 @@ const fragment=`
  varying vec2 vUV;
  varying vec3 vN, vP;
  uniform vec3 ink, paper,light,core;
- uniform float alpha, haze, shine, hover,loaded;
+ uniform float alpha, haze, shine, hover,loaded,scatter;
  uniform sampler2D photo;
  uniform vec2 bounds;
  void main(){
@@ -31,7 +32,7 @@ const fragment=`
    float edge=1.-smoothstep(-aa,aa,d);if(edge<.002) discard;
    vec3 n=normalize(vN),v=normalize(cameraPosition-vP);
    float facing=clamp(dot(n,v),0.,1.);
-   vec3 c=gl_FrontFacing?mix(ink,texture2D(photo,vUV).rgb,loaded):ink*.58;
+   vec3 c=gl_FrontFacing?mix(ink,texture2D(photo,vUV,scatter).rgb,loaded):ink*.58;
    c*=.84+.16*facing;
    float lam=max(0.,dot(n,normalize(core-vP)));
    c+=light*(smoothstep(-.037,0.,d)*.30+pow(1.-facing,3.)*.22)*(.35+lam);
@@ -77,8 +78,8 @@ export function createVortex(stage,state,ui){
  palette();document.addEventListener('theme',palette);
  const cards=photos.map((p,j)=>{
    const ratio=p.w/p.h,w=Math.min(2.55,2.14*ratio),h=w/ratio;
-   const photo=new T.Texture(),image=new Image();image.crossOrigin='anonymous';image.alt=p.alt;image.draggable=false;
-   const uni={alpha:uniform(0),loaded:uniform(0),bounds:uniform(new T.Vector2(w,h)),curvature:uniform(.42),
+   const photo=new T.Texture(),image=previewImage(p);
+   const uni={scatter:uniform(0),alpha:uniform(0),loaded:uniform(0),bounds:uniform(new T.Vector2(w,h)),curvature:uniform(.42),
      hover:uniform(0),shine:uniform(2),haze:uniform(0),ink:uniform(hues[j]),photo:uniform(photo),
      paper:uniform(paper),light:uniform(light),core:uniform(core)};
    const mesh=new T.Mesh(new T.PlaneGeometry(w,h,40,1),new T.ShaderMaterial({
@@ -87,14 +88,15 @@ export function createVortex(stage,state,ui){
    mesh.userData.index=j;scene.add(mesh);
    const css=document.createElement('div');css.className='orbit-photo';
    if(!gpu){css.append(image);rig.append(css);css.style.backgroundColor=colors[j]}
-   image.onload=()=>{
+   function upload(){
     if(gpu){
      photo.image=image;photo.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
      photo.minFilter=T.LinearMipmapLinearFilter;photo.needsUpdate=true
     }
     uni.loaded.value=1
-   };
-   image.src=file(p.id,'sm');
+   }
+   if(image.naturalWidth)upload();
+   else image.addEventListener('load',upload,{once:true});
    return {mesh,uni,css,w,h,j,open:0,goal:0,from:0,start:0,sign:1,hover:0,shine:2}
  });
  // Keep only one high-resolution texture on the GPU. The dialog's image decoder
@@ -131,7 +133,7 @@ export function createVortex(stage,state,ui){
  }
  measure();
  function pick(){
-   if(state.opened>=0||state.flat||!$('#index').inert)return -1;
+   if(state.opened>=0||state.flat||passage.position>.025)return -1;
    cursor.set(state.mouse.x,state.mouse.y);ray.setFromCamera(cursor,camera);
    const hits=ray.intersectObjects(cards.filter(c=>c.uni.alpha.value>.35).map(c=>c.mesh),false);
    return hits[0]?.object.userData.index??-1
@@ -162,6 +164,7 @@ export function createVortex(stage,state,ui){
    const narrow=clamp((.69-W/H)/.25);
    cursor.set(state.mouse.x,state.mouse.y);look.lerp(cursor,ease(3));
    camera.rotation.set(look.y*.035,-look.x*.05*(1-.65*narrow),0);camera.updateMatrixWorld();
+   const travel=Math.max(passage.position,passage.assembly*smooth(.26,.45,passage.position));
    for(const c of cards){
      const {j,mesh,uni,css,w,h}=c;
      let X=mod(j-disp,N);if(X>11.5)X-=N;
@@ -176,7 +179,12 @@ export function createVortex(stage,state,ui){
      if(lit&&!c.lit)c.shine=-.4;c.lit=lit;
      c.hover=mix(c.hover,+lit,ease(9));c.shine+=2.2*dt;
      const back=smooth(1.5,11,X),front=smooth(-.95,-.25,X)*(1-.9*back)*(1-smooth(9.5,11.3,X));
+     // Each print has a repeatable launch vector, even on reverse scroll.
+     const delay=clamp(X/10)*.17+(j%3)*.016;
+     const turn=smooth(delay,.61+delay,travel)*(1-o);
      const alpha=mix(front,1,o)*(1-opened*(1-o)*.6),haze=Math.min(1,back*.35*(1-o)+opened*(1-o)*.6);
+     uni.scatter.value=5.1*smooth(.03,.78,turn);
+     if(!gpu)css.style.filter=turn>0?'blur('+(turn*13)+'px)':'none';
      uni.alpha.value=alpha;mesh.visible=alpha>.002;
      if(!gpu)css.hidden=!mesh.visible;
      if(!mesh.visible)continue;
@@ -193,6 +201,19 @@ export function createVortex(stage,state,ui){
      up.copy(worldUp).addScaledVector(n,-n.y).normalize();right.crossVectors(up,n);
      mesh.quaternion.setFromRotationMatrix(basis.makeBasis(right,up,n));
      mesh.scale.setScalar(1+(c.hover*.035-.09*clearance-narrow*(.105+.065*smooth(.25,1.5,X)))*(1-o));
+     if(turn>0){
+       const {x,y,z}=mesh.position;
+       const side=j%2?1:-1;
+       const angle=Math.atan2(y,x)+side*(.21+.085*(j%5));
+       const arc=Math.sin(turn*Math.PI),rush=turn*(.69+.31*turn);
+       const depth=-z+turn*(j%3===0?2.3:-1.4)-arc*1.25;
+       const dx=(W*.83/focal*depth+3)*Math.cos(angle);
+       const dy=(H*.83/focal*depth+3)*Math.sin(angle);
+       mesh.position.set(mix(x,dx,rush)+side*arc*.44,mix(y,dy,rush)+arc*.39,-depth);
+       mesh.quaternion.premultiply(roll.setFromAxisAngle(axisZ,side*turn*(.55+.25*(j%5))));
+       mesh.rotateY(side*turn*.93);
+       mesh.scale.multiplyScalar(1+arc*.31);
+     }
      if(o>0){
        const F=Math.max(40,Math.min(slotRect.width,slotRect.height*w/h)),D=w*focal/F;
        cameraSpace.set((slotRect.left-stageRect.left+slotRect.width/2-W/2)*D/focal,

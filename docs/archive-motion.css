@@ -1,0 +1,147 @@
+/* The photographs share the same entrance and exit as the spiral. */
+:is(#featured,#archive).folio{width:100%;max-width:none;padding:0;scroll-margin-top:0}
+.folio-sheet{
+ overflow-x:clip;
+ display:flex;
+ flex-direction:column;
+ justify-content:space-between;
+ min-height:max(500px,100svh);
+ padding:calc(var(--head) + 2.4svh) var(--gut) clamp(24px,6svh,64px);
+ opacity:var(--arrive,1);
+}
+.folio-sheet .section-title{font-size:clamp(38px,min(7.5vw,9svh),120px)}
+.still .folio{--arrive:1!important;--veil:none!important;--scale:1!important}
+
+#archive-heading{border:0;padding:0}
+.archive-sheet{position:relative;min-height:0;padding-bottom:0}
+.archive-cover .archive-sheet{
+ height:max(320px,100svh);
+ padding-bottom:clamp(24px,6svh,64px);
+ gap:clamp(15px,3.8svh,48px);
+ isolation:isolate;
+}
+#archive.arc-scroll{height:calc(max(320px,100svh) + 265svh)}
+.arc-scroll .archive-sheet{position:sticky;top:0}
+
+.archive-arc{
+ position:relative;
+ flex:1;
+ margin-inline:calc(-1 * var(--gut));
+ user-select:none;
+ -webkit-user-select:none;
+ touch-action:pan-y pinch-zoom;
+ cursor:grab;
+ isolation:isolate;
+}
+.archive-arc::before{
+ content:"";
+ position:absolute;
+ inset:-14% 0;
+ background:radial-gradient(ellipse at center,#eea43f24,transparent 71%);
+ pointer-events:none;
+}
+.arc-plane{
+ position:absolute;
+ inset:0;
+ filter:var(--veil,none);
+ scale:var(--scale,1);
+}
+.arc-photo{
+ position:absolute;
+ top:50%;
+ left:50%;
+ border-radius:clamp(3px,.5vw,8px);
+ overflow:hidden;
+ background:var(--bg);
+ box-shadow:0 12px 48px -12px #08050199;
+ transition:box-shadow .3s;
+ touch-action:inherit;
+ cursor:inherit;
+}
+[data-theme=light] .arc-photo{box-shadow:0 14px 53px -24px #38201078}
+.arc-photo img{
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ pointer-events:none;
+ transition:scale .7s var(--out);
+}
+.arc-photo::after{
+ position:absolute;
+ inset:0;
+ border-radius:inherit;
+ box-shadow:inset 0 0 0 1px #fff3;
+ content:"";
+ pointer-events:none;
+}
+.arc-photo[aria-current=true]{cursor:zoom-in}
+.archive-arc.dragging,.archive-arc.dragging .arc-photo{cursor:grabbing}
+@media(hover:hover) and (pointer:fine){
+ :root:not(.still) .archive-arc:not(.dragging) .arc-photo[aria-current=true]:hover img{scale:1.04}
+}
+
+.arc-bar{
+ display:grid;
+ grid-template-columns:1fr minmax(0,auto) 1fr;
+ gap:16px;
+ min-height:54px;
+ align-items:center;
+}
+.arc-index{
+ display:flex;
+ align-items:center;
+ gap:12px;
+ font-size:clamp(14px,1.15vw,19px);
+ color:var(--dim);
+ font-variant-numeric:tabular-nums;
+}
+.arc-index b{font-weight:490;letter-spacing:inherit;color:var(--fg)}
+.arc-index i{position:relative;height:1px;width:min(9vw,162px);background:var(--line)}
+.arc-index i::before{
+ content:"";
+ position:absolute;
+ inset:0;
+ transform-origin:left;
+ transform:scaleX(var(--fraction));
+ background:var(--accent);
+}
+.arc-title{
+ font-size:clamp(22px,2.4vw,48px);
+ font-weight:470;
+ line-height:1.08;
+ letter-spacing:-.043em;
+ text-align:center;
+ text-wrap:balance;
+}
+.arc-controls{display:flex;justify-self:end;gap:8px}
+.arc-controls .pill{height:clamp(44px,4vw,60px);width:clamp(44px,4vw,60px)}
+#archive-grid{scroll-margin-top:calc(var(--head) + 105px)}
+.folio #archive-details{margin-inline:auto;max-width:2040px;padding-inline:var(--gut)}
+.folio #archive-details .toolbar{
+ border-bottom:1px solid var(--line);
+ padding-bottom:clamp(16px,2vw,32px);
+}
+.folio #archive-grid .crop{border-radius:clamp(3px,.6vw,10px)}
+.folio #archive-grid .label{margin-top:10px;color:var(--fg);font-weight:450}
+@media(max-width:760px){
+ .archive-cover .archive-sheet{gap:16px}
+ .arc-bar{grid-template-columns:1fr auto;gap:24px 12px}
+ .arc-title{
+  grid-column:1/-1;
+  grid-row:1;
+  font-size:clamp(24px,6.6vw,36px);
+  display:grid;
+  align-items:center;
+  height:2.16em;
+ }
+ .arc-index i{width:clamp(56px,17vw,120px)}
+}
+@media(max-height:520px){
+ .archive-cover .archive-sheet{padding-block:var(--head) 10px;gap:9px}
+ .archive-sheet .section-title{font-size:30px}
+ .arc-bar{display:flex;justify-content:space-between;gap:8px;min-height:38px}
+ .arc-title{font-size:18px}
+ .arc-controls .pill{width:38px;height:38px}
+ .arc-index{gap:6px}
+ .arc-index i{width:min(5vw,40px)}
+}
